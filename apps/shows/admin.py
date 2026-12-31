@@ -15,6 +15,7 @@ class ShowPriceInline(admin.TabularInline):
     extra = 0
 
 
+
 @admin.register(Show)
 class ShowAdmin(admin.ModelAdmin):
     change_list_template = "admin/shows/show/change_list.html"
