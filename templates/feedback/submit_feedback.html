@@ -1,0 +1,159 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Submit Feedback | FlexiTicket{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+
+            <p class="text-uppercase text-muted">YOUR EXPERIENCE MATTERS</p>
+            <h1 class="fw-bold">Share Your Feedback</h1>
+            <p class="text-muted">
+                Tell us about your experience with FlexiTicket.
+            </p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-success">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="card shadow-sm p-4">
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Feedback Type</label>
+                        {{ form.feedback_type }}
+                        {{ form.feedback_type.errors }}
+                    </div>
+
+                    <div class="mb-3" id="movie-field">
+                        <label class="form-label">Select Movie</label>
+                        {{ form.movie }}
+                        {{ form.movie.errors }}
+                    </div>
+
+                    <div class="mb-3" id="event-field">
+                        <label class="form-label">Select Event</label>
+                        {{ form.event }}
+                        {{ form.event.errors }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label d-block">
+                            Your Rating
+                        </label>
+
+                        {{ form.rating }}
+
+                        <div id="star-rating" class="d-flex gap-2 my-2">
+                            {% for value in "12345" %}
+                                <button
+                                    type="button"
+                                    class="rating-star btn btn-link p-0"
+                                    data-value="{{ forloop.counter }}"
+                                    aria-label="Rate {{ forloop.counter }} out of 5"
+                                >★</button>
+                            {% endfor %}
+                        </div>
+
+                        <small id="rating-label" class="text-muted">
+                            Select your rating
+                        </small>
+
+                        {{ form.rating.errors }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Your Comments</label>
+                        {{ form.comment }}
+                        {{ form.comment.errors }}
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Submit Feedback
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    #id_rating {
+        display: none;
+    }
+
+    .rating-star {
+        font-size: 2.3rem;
+        color: #a0a0a0;
+        text-decoration: none;
+        line-height: 1;
+    }
+
+    .rating-star.active {
+        color: #ffc107;
+    }
+
+    .rating-star:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+    }
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const typeField = document.getElementById("id_feedback_type");
+    const movieField = document.getElementById("movie-field");
+    const eventField = document.getElementById("event-field");
+
+    const ratingField = document.getElementById("id_rating");
+    const stars = document.querySelectorAll(".rating-star");
+    const ratingLabel = document.getElementById("rating-label");
+
+    function updateFields() {
+        movieField.style.display =
+            typeField.value === "MOVIE" ? "block" : "none";
+
+        eventField.style.display =
+            typeField.value === "EVENT" ? "block" : "none";
+    }
+
+    function updateStars(value) {
+        stars.forEach(function (star) {
+            const active = Number(star.dataset.value) <= value;
+            star.classList.toggle("active", active);
+        });
+
+        const labels = [
+            "Not rated",
+            "Poor",
+            "Fair",
+            "Good",
+            "Very Good",
+            "Excellent"
+        ];
+
+        ratingLabel.textContent = labels[value] || "Select your rating";
+    }
+
+    stars.forEach(function (star) {
+        star.addEventListener("click", function () {
+            const value = Number(star.dataset.value);
+            ratingField.value = value;
+            updateStars(value);
+        });
+    });
+
+    typeField.addEventListener("change", updateFields);
+
+    updateFields();
+    updateStars(Number(ratingField.value || 0));
+});
+</script>
+
+{% endblock %}

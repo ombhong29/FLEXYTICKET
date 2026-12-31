@@ -1,0 +1,92 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Feedback | FlexiTicket{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="mb-4">
+        <p class="text-uppercase text-muted">YOUR FLEXITICKET ACTIVITY</p>
+        <h1 class="fw-bold">My Feedback</h1>
+        <p class="text-muted">
+            View your submitted ratings and reviews.
+        </p>
+    </div>
+
+    {% if feedbacks %}
+        <div class="row g-4">
+
+            {% for feedback in feedbacks %}
+                <div class="col-md-6">
+
+                    <div class="card shadow-sm h-100 p-4">
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="badge bg-primary">
+                                {{ feedback.get_feedback_type_display }}
+                            </span>
+
+                            <span class="badge
+                                {% if feedback.status == 'APPROVED' %}
+                                    bg-success
+                                {% elif feedback.status == 'REJECTED' %}
+                                    bg-danger
+                                {% else %}
+                                    bg-warning text-dark
+                                {% endif %}">
+                                {{ feedback.get_status_display }}
+                            </span>
+                        </div>
+
+                        <h5 class="fw-bold">
+                            {% if feedback.movie %}
+                                {{ feedback.movie.title }}
+                            {% elif feedback.event %}
+                                {{ feedback.event.title }}
+                            {% else %}
+                                FlexiTicket Platform
+                            {% endif %}
+                        </h5>
+
+                        <div class="text-warning fs-4 mb-2">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= feedback.rating %}
+                                    ★
+                                {% else %}
+                                    ☆
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        <p class="text-muted">
+                            {{ feedback.comment }}
+                        </p>
+
+                        <small class="text-muted mt-auto">
+                            Submitted: {{ feedback.created_at|date:"d M Y, h:i A" }}
+                        </small>
+
+                    </div>
+
+                </div>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+        <div class="card p-5 text-center shadow-sm">
+            <h4>No feedback submitted yet</h4>
+            <p class="text-muted">
+                Share your experience with FlexiTicket.
+            </p>
+
+            <a href="{% url 'submit-feedback' %}"
+               class="btn btn-primary">
+                Submit Feedback
+            </a>
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

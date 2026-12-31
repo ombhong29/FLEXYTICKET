@@ -1,0 +1,1459 @@
+﻿===== apps\resale\models.py =====
+from django.conf import settings
+from django.db import models
+from django.db.models import Q
+
+
+class ResaleListing(models.Model):
+
+    class Status(models.TextChoices):
+        ACTIVE = "ACTIVE", "Active"
+        SOLD = "SOLD", "Sold"
+        CANCELLED = "CANCELLED", "Cancelled"
+        EXPIRED = "EXPIRED", "Expired"
+
+    seller = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="resale_listings"
+    )
+
+    booking_seat = models.ForeignKey(
+        "bookings.BookingSeat",
+        on_delete=models.PROTECT,
+        related_name="resale_listings"
+    )
+
+    resale_price = models.DecimalField(
+        max_digits=8,
+        decimal_places=2
+    )
+
+    status = models.CharField(
+        max_length=10,
+        choices=Status.choices,
+        default=Status.ACTIVE,
+        db_index=True
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(resale_price__gt=0),
+                name="resale_price_positive"
+            ),
+            models.UniqueConstraint(
+                fields=["booking_seat"],
+                condition=Q(status="ACTIVE"),
+                name="one_active_resale_per_ticket"
+            ),
+        ]
+
+    def __str__(self):
+        return f"Resale Listing {self.id} - {self.status}"
+===== apps\resale\views.py =====
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from apps.bookings.models import BookingSeat
+from .models import ResaleListing
+
+
+@login_required
+def create_resale_listing(request, booking_seat_id):
+    if request.method != "POST":
+        return redirect("my-bookings")
+
+    booking_seat = get_object_or_404(
+        BookingSeat.objects.select_related(
+            "booking",
+            "booking__show",
+            "booking__show__event",
+            "show_seat",
+        ),
+        id=booking_seat_id,
+        booking__user=request.user,
+    )
+
+    booking = booking_seat.booking
+    show = booking.show
+
+    if booking.status != "CONFIRMED" or not booking_seat.is_active:
+        messages.error(request, "This ticket is not eligible for resale.")
+        return redirect("my-bookings")
+
+    if not show.event_id:
+        messages.error(request, "Only event tickets can be resold.")
+        return redirect("my-bookings")
+
+    if not show.event.allow_resale:
+        messages.error(request, "Resale is disabled for this event.")
+        return redirect("my-bookings")
+
+    if show.start_time <= timezone.now():
+        messages.error(request, "This event has already started.")
+        return redirect("my-bookings")
+
+    if booking_seat.show_seat.status != "BOOKED":
+        messages.error(request, "This seat is not currently booked.")
+        return redirect("my-bookings")
+
+    if ResaleListing.objects.filter(
+        booking_seat=booking_seat,
+        status=ResaleListing.Status.ACTIVE,
+    ).exists():
+        messages.error(request, "This ticket is already listed.")
+        return redirect("my-bookings")
+
+    ResaleListing.objects.create(
+        seller=request.user,
+        booking_seat=booking_seat,
+        resale_price=booking_seat.price,
+    )
+
+    messages.success(request, "Your event ticket is now listed for resale.")
+    return redirect("my-bookings")
+
+def resale_marketplace(request):
+    now = timezone.now()
+
+    listings = (
+        ResaleListing.objects
+        .filter(
+            status=ResaleListing.Status.ACTIVE,
+            booking_seat__is_active=True,
+            booking_seat__booking__status="CONFIRMED",
+            booking_seat__show_seat__status="BOOKED",
+            booking_seat__booking__show__event__is_published=True,
+            booking_seat__booking__show__event__allow_resale=True,
+            booking_seat__booking__show__start_time__gt=now,
+        )
+        .select_related(
+            "seller",
+            "booking_seat",
+            "booking_seat__booking",
+            "booking_seat__booking__show",
+            "booking_seat__booking__show__event",
+            "booking_seat__booking__show__screen",
+            "booking_seat__booking__show__screen__venue",
+            "booking_seat__show_seat",
+            "booking_seat__show_seat__seat",
+            "booking_seat__show_seat__seat__category",
+        )
+        .order_by("booking_seat__booking__show__start_time")
+    )
+
+    return render(
+        request,
+        "resale/marketplace.html",
+        {
+            "listings": listings,
+        },
+    )
+
+
+
+@login_required
+@require_POST
+def cancel_resale_listing(request, listing_id):
+    updated = ResaleListing.objects.filter(
+        id=listing_id,
+        seller=request.user,
+        status=ResaleListing.Status.ACTIVE,
+    ).update(status=ResaleListing.Status.CANCELLED)
+
+    if updated:
+        messages.success(request, "Your listing was removed. The ticket is still yours.")
+    else:
+        messages.error(request, "This listing can no longer be cancelled.")
+    return redirect("my-bookings")
+===== apps\resale\urls.py =====
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path(
+        "",
+        views.resale_marketplace,
+        name="resale-marketplace",
+    ),
+
+    path(
+        "create/<int:booking_seat_id>/",
+        views.create_resale_listing,
+        name="create-resale-listing",
+    ),
+
+    path("cancel/<int:listing_id>/", views.cancel_resale_listing, name="cancel-resale-listing"),
+]
+===== apps\bookings\models.py =====
+import uuid
+
+from django.conf import settings
+from django.db import models
+from django.db.models import Q
+
+
+class Booking(models.Model):
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending"
+        CONFIRMED = "CONFIRMED", "Confirmed"
+        EXPIRED = "EXPIRED", "Expired"
+        CANCELLED = "CANCELLED", "Cancelled"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="bookings")
+    show = models.ForeignKey("shows.Show", on_delete=models.PROTECT, related_name="bookings")
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING, db_index=True)
+    total_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    expires_at = models.DateTimeField()  # when the hold ends
+    lock_token = models.UUIDField(default=uuid.uuid4, editable=False)  # proves the Redis locks are ours
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    def __str__(self):
+        return f"Booking {self.id} ({self.status})"
+
+
+class BookingSeat(models.Model):
+    booking = models.ForeignKey(Booking, on_delete=models.CASCADE, related_name="booking_seats")
+    show_seat = models.ForeignKey("shows.ShowSeat", on_delete=models.PROTECT, related_name="booking_seats")
+    price = models.DecimalField(max_digits=8, decimal_places=2)  # price at booking time
+    is_active = models.BooleanField(default=True)  # False once cancelled or expired
+
+    class Meta:
+        constraints = [
+            # the database's own guard: one ACTIVE booking per seat per show
+            models.UniqueConstraint(
+                fields=["show_seat"], condition=Q(is_active=True), name="one_active_booking_per_seat"
+            )
+        ]
+
+class RescheduleHistory(models.Model):
+    booking = models.ForeignKey(
+        Booking,
+        on_delete=models.PROTECT,
+        related_name="reschedule_history"
+    )
+
+    old_show = models.ForeignKey(
+        "shows.Show",
+        on_delete=models.PROTECT,
+        related_name="old_reschedules"
+    )
+
+    new_show = models.ForeignKey(
+        "shows.Show",
+        on_delete=models.PROTECT,
+        related_name="new_reschedules"
+    )
+
+    old_seats = models.JSONField(default=list)
+    new_seats = models.JSONField(default=list)
+
+    old_amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    new_amount = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    price_difference = models.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    class Status(models.TextChoices):
+        PENDING = "PENDING", "Pending"
+        COMPLETED = "COMPLETED", "Completed"
+        FAILED = "FAILED", "Failed"
+
+    status = models.CharField(
+        max_length=10,
+        choices=Status.choices,
+        default=Status.PENDING,
+        db_index=True
+        )
+    lock_token = models.UUIDField(
+    default=uuid.uuid4,
+    editable=False
+    )
+
+    expires_at = models.DateTimeField(
+    null=True,
+    blank=True,
+    db_index=True
+    )
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Reschedule for Booking {self.booking_id}"
+===== apps\payments\models.py =====
+from django.db import models
+from django.db.models import Q
+
+
+class Payment(models.Model):
+    class Status(models.TextChoices):
+        CREATED = "CREATED", "Created"            # order exists, money not received
+        PAID = "PAID", "Paid"                      # verified by our server
+        REFUND_PENDING = "REFUND_PENDING", "Refund pending"  # refund must be retried
+        REFUNDED = "REFUNDED", "Refunded"
+
+    booking = models.ForeignKey("bookings.Booking", on_delete=models.PROTECT, related_name="payments")
+    reschedule = models.ForeignKey(
+    "bookings.RescheduleHistory",
+    on_delete=models.PROTECT,
+    null=True,
+    blank=True,
+    related_name="payments"
+    )
+    razorpay_order_id = models.CharField(max_length=64, unique=True)
+    razorpay_payment_id = models.CharField(max_length=64, unique=True, null=True, blank=True)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    currency = models.CharField(max_length=3, default="INR")
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.CREATED, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+        constraints = [
+            # Only one successful original booking payment.
+            models.UniqueConstraint(
+                fields=["booking"],
+                condition=Q(
+                    reschedule__isnull=True,
+                    status__in=["PAID", "REFUND_PENDING", "REFUNDED"],
+                ),
+                name="one_paid_original_payment_per_booking",
+            ),
+
+            # Only one successful payment per reschedule.
+            models.UniqueConstraint(
+                fields=["reschedule"],
+                condition=Q(
+                    reschedule__isnull=False,
+                    status__in=["PAID", "REFUND_PENDING", "REFUNDED"],
+                ),
+                name="one_paid_payment_per_reschedule",
+            ),
+        ]
+
+    @property
+    def amount_paise(self):
+        return int(self.amount * 100)  # Razorpay uses the smallest unit: paise
+
+    def __str__(self):
+        return f"{self.razorpay_order_id} ({self.status})"
+
+
+class Refund(models.Model):
+    payment = models.ForeignKey(Payment, on_delete=models.PROTECT, related_name="refunds")
+    razorpay_refund_id = models.CharField(max_length=64, unique=True)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class WebhookEvent(models.Model):
+    """One row per webhook we have handled. The unique id makes repeats harmless."""
+    event_id = models.CharField(max_length=100, unique=True)
+    event_type = models.CharField(max_length=50)
+    received_at = models.DateTimeField(auto_now_add=True)
+===== apps\payments\services.py =====
+import logging
+
+from django.db import transaction
+from django.utils import timezone
+
+from apps.bookings.models import Booking, RescheduleHistory
+from apps.bookings.services import BookingError, confirm_booking, complete_reschedule
+
+from . import gateway
+from .models import Payment, Refund
+
+logger = logging.getLogger(__name__)
+
+
+def _after_commit(task, *args):  # NEW
+    """Queue a background task only AFTER the database transaction is saved.
+    robust=True: if the queue is down, log it instead of breaking the payment."""
+    transaction.on_commit(lambda: task.delay(*args), robust=True)
+
+class PaymentError(Exception):
+    def __init__(self, message, status=400):
+        super().__init__(message)
+        self.message, self.status = message, status
+
+
+def create_order(user, booking_id):
+    with transaction.atomic():
+        try:  # lock the booking so two clicks cannot create two orders
+            booking = Booking.objects.select_for_update().get(pk=booking_id, user=user)
+        except Booking.DoesNotExist:
+            raise PaymentError("Booking not found.", 404)
+        if booking.status != Booking.Status.PENDING or booking.expires_at <= timezone.now():
+            raise PaymentError("This booking is not waiting for payment.", 409)
+
+        payment = Payment.objects.filter(booking=booking, status=Payment.Status.CREATED).first()
+        if payment is None:
+            amount_paise = int(booking.total_amount * 100)  # amount comes from OUR database
+            try:
+                order = gateway.create_order(amount_paise, f"booking_{booking.id}", {"booking_id": str(booking.id)})
+            except gateway.GatewayError as error:
+                logger.error("Order creation failed: %s", error)
+                raise PaymentError("Payment service is unavailable. Try again shortly.", 502)
+            payment = Payment.objects.create(
+                booking=booking, razorpay_order_id=order["id"], amount=booking.total_amount
+            )
+    return payment
+
+def create_reschedule_order(user, reschedule_id):
+    with transaction.atomic():
+
+        try:
+            history = (
+                RescheduleHistory.objects
+                .select_for_update()
+                .select_related("booking")
+                .get(
+                    pk=reschedule_id,
+                    booking__user=user
+                )
+            )
+        except RescheduleHistory.DoesNotExist:
+            raise PaymentError("Reschedule request not found.", 404)
+
+        if history.status != RescheduleHistory.Status.PENDING:
+            raise PaymentError(
+                "This reschedule request is no longer pending.",
+                409
+            )
+
+        if not history.expires_at or history.expires_at <= timezone.now():
+            raise PaymentError(
+                "The reschedule request has expired.",
+                409
+            )
+
+        if history.price_difference <= 0:
+            raise PaymentError(
+                "No additional payment is required.",
+                400
+            )
+
+        payment = Payment.objects.filter(
+            reschedule=history,
+            status=Payment.Status.CREATED
+        ).first()
+
+        if payment is None:
+            amount_paise = int(history.price_difference * 100)
+
+            try:
+                order = gateway.create_order(
+                    amount_paise,
+                    f"reschedule_{history.id}",
+                    {
+                        "booking_id": str(history.booking_id),
+                        "reschedule_id": str(history.id)
+                    }
+                )
+            except gateway.GatewayError as error:
+                logger.error(
+                    "Reschedule order creation failed: %s",
+                    error
+                )
+                raise PaymentError(
+                    "Payment service is unavailable. Try again shortly.",
+                    502
+                )
+
+            payment = Payment.objects.create(
+                booking=history.booking,
+                reschedule=history,
+                razorpay_order_id=order["id"],
+                amount=history.price_difference
+            )
+
+    return payment
+
+def process_reschedule(user, reschedule_id):
+    with transaction.atomic():
+        try:
+            history = (
+                RescheduleHistory.objects
+                .select_for_update()
+                .select_related("booking")
+                .get(
+                    pk=reschedule_id,
+                    booking__user=user
+                )
+            )
+        except RescheduleHistory.DoesNotExist:
+            raise PaymentError("Reschedule request not found.", 404)
+
+        if history.status != RescheduleHistory.Status.PENDING:
+            raise PaymentError("Reschedule request is not pending.", 409)
+
+        if not history.expires_at or history.expires_at <= timezone.now():
+            raise PaymentError("Reschedule request has expired.", 409)
+
+        difference = history.price_difference
+
+        if difference > 0:
+            # Additional payment is required.
+            return {
+                "action": "PAYMENT_REQUIRED",
+                "payment": create_reschedule_order(user, history.id)
+            }
+
+        if difference == 0:
+            # No additional payment or refund is required.
+            pass
+
+        else:
+            # A lower replacement price requires a partial refund.
+            original_payment = Payment.objects.filter(
+                booking=history.booking,
+                reschedule__isnull=True,
+                status=Payment.Status.PAID
+            ).first()
+
+            if not original_payment:
+                raise PaymentError(
+                    "Original payment not found for refund.",
+                    409
+                )
+
+            refunded_payment = refund_payment(
+                original_payment.id,
+                abs(difference)
+            )
+
+            if refunded_payment.status == Payment.Status.REFUND_PENDING:
+                raise PaymentError(
+                    "Refund is pending. Reschedule has not been completed.",
+                    409
+                )
+
+    try:
+        complete_reschedule(history.id)
+    except BookingError as error:
+        raise PaymentError(error.message, error.status)
+
+    return {
+        "action": "COMPLETED",
+        "booking_id": history.booking_id,
+        "reschedule_id": history.id
+    }
+
+def complete_payment(order_id, payment_id, paid_paise=None):
+    """Complete normal booking or reschedule payment safely."""
+
+    with transaction.atomic():
+        try:
+            payment = (
+                Payment.objects
+                .select_for_update()
+                .get(razorpay_order_id=order_id)
+            )
+        except Payment.DoesNotExist:
+            raise PaymentError("Unknown order.", 404)
+
+        if payment.status != Payment.Status.CREATED:
+            return payment
+
+        if paid_paise is not None and paid_paise != payment.amount_paise:
+            logger.error(
+                "Amount mismatch for %s: paid %s, expected %s",
+                order_id,
+                paid_paise,
+                payment.amount_paise
+            )
+            raise PaymentError("Paid amount does not match the order.", 400)
+
+        payment.razorpay_payment_id = payment_id
+        payment.status = Payment.Status.PAID
+        payment.paid_at = timezone.now()
+        payment.save()
+
+        try:
+            if payment.reschedule_id:
+                complete_reschedule(payment.reschedule_id)
+            else:
+                confirm_booking(payment.booking_id)
+
+            completed = True
+
+        except BookingError as error:
+            logger.warning(
+                "Payment %s could not complete its operation: %s",
+                payment.id,
+                error.message
+            )
+            completed = False
+
+    # Refund outside the payment transaction.
+    if not completed:
+        refund_payment(payment.id)
+
+    payment.refresh_from_db()
+    return payment
+
+def refund_payment(payment_id, refund_amount=None):
+    """
+    Refund a specified amount.
+    If refund_amount is omitted, refund the full payment.
+    """
+
+    with transaction.atomic():
+        payment = Payment.objects.select_for_update().get(pk=payment_id)
+
+        if payment.status not in (
+            Payment.Status.PAID,
+            Payment.Status.REFUND_PENDING
+        ):
+            return payment
+
+        amount = refund_amount if refund_amount is not None else payment.amount
+
+        if amount <= 0:
+            raise PaymentError("Refund amount must be greater than zero.")
+
+        already_refunded = sum(
+            (refund.amount for refund in payment.refunds.all()),
+            start=payment.amount.__class__("0.00")
+        )
+
+        remaining = payment.amount - already_refunded
+
+        if amount > remaining:
+            raise PaymentError("Refund exceeds the remaining payment amount.")
+
+        try:
+            data = gateway.refund(
+                payment.razorpay_payment_id,
+                int(amount * 100),
+                {"booking_id": str(payment.booking_id)}
+            )
+
+        except gateway.GatewayError as error:
+            logger.error(
+                "Refund failed for payment %s: %s",
+                payment.id,
+                error
+            )
+
+            payment.status = Payment.Status.REFUND_PENDING
+            payment.save(update_fields=["status"])
+
+            return payment
+
+        Refund.objects.create(
+            payment=payment,
+            razorpay_refund_id=data["id"],
+            amount=amount
+        )
+
+        total_refunded = already_refunded + amount
+
+        if total_refunded >= payment.amount:
+            payment.status = Payment.Status.REFUNDED
+        else:
+            payment.status = Payment.Status.PAID
+
+        payment.save(update_fields=["status"])
+
+    return payment
+
+def refund_for_booking(booking):
+    payment = Payment.objects.filter(booking=booking, status=Payment.Status.PAID).first()
+    if payment:
+        refund_payment(payment.id)
+===== apps\payments\views.py =====
+
+import json
+from rest_framework.authentication import SessionAuthentication
+from django.conf import settings
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.shortcuts import render, get_object_or_404
+from django.http import Http404
+
+from rest_framework import serializers, status
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework_simplejwt.authentication import JWTAuthentication
+
+from apps.bookings.models import Booking
+
+from . import gateway, services
+from .models import Payment, WebhookEvent
+
+
+class CreateOrderInput(serializers.Serializer):
+    booking = serializers.IntegerField()
+
+class RescheduleInput(serializers.Serializer):
+    reschedule_id = serializers.IntegerField()
+
+class VerifyInput(serializers.Serializer):
+    razorpay_order_id = serializers.CharField()
+    razorpay_payment_id = serializers.CharField()
+    razorpay_signature = serializers.CharField()
+
+
+class CreateOrderView(APIView):
+    authentication_classes = [
+        JWTAuthentication,
+        SessionAuthentication,
+    ]    
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        data = CreateOrderInput(data=request.data)
+        data.is_valid(raise_exception=True)
+
+        try:
+            payment = services.create_order(
+                request.user,
+                data.validated_data["booking"]
+            )
+        except services.PaymentError as error:
+            return Response(
+                {"detail": error.message},
+                status=error.status
+            )
+
+        return Response({
+            "booking": payment.booking_id,
+            "order_id": payment.razorpay_order_id,
+            "amount": payment.amount_paise,
+            "currency": payment.currency,
+            "key_id": settings.RAZORPAY_KEY_ID,
+        })
+
+class ProcessRescheduleView(APIView):
+    authentication_classes = [
+        JWTAuthentication,
+        SessionAuthentication,
+    ]
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        data = RescheduleInput(data=request.data)
+        data.is_valid(raise_exception=True)
+
+        try:
+            result = services.process_reschedule(
+                request.user,
+                data.validated_data["reschedule_id"]
+            )
+        except services.PaymentError as error:
+            return Response(
+                {"detail": error.message},
+                status=error.status
+            )
+
+        if result["action"] == "PAYMENT_REQUIRED":
+            payment = result["payment"]
+
+            return Response({
+                "action": "PAYMENT_REQUIRED",
+                "reschedule_id": payment.reschedule_id,
+                "order_id": payment.razorpay_order_id,
+                "amount": payment.amount_paise,
+                "currency": payment.currency,
+                "key_id": settings.RAZORPAY_KEY_ID,
+            })
+
+        return Response(result)
+
+class VerifyPaymentView(APIView):
+    authentication_classes = [
+        JWTAuthentication,
+        SessionAuthentication,
+    ]
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        data = VerifyInput(data=request.data)
+        data.is_valid(raise_exception=True)
+
+        d = data.validated_data
+
+        if not Payment.objects.filter(
+            razorpay_order_id=d["razorpay_order_id"],
+            booking__user=request.user
+        ).exists():
+            return Response(
+                {"detail": "Order not found."},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        if not gateway.verify_payment_signature(
+            d["razorpay_order_id"],
+            d["razorpay_payment_id"],
+            d["razorpay_signature"]
+        ):
+            return Response(
+                {"detail": "Invalid payment signature."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            payment = services.complete_payment(
+                d["razorpay_order_id"],
+                d["razorpay_payment_id"]
+            )
+        except services.PaymentError as error:
+            return Response(
+                {"detail": error.message},
+                status=error.status
+            )
+
+
+        return Response({
+            "payment_status": payment.status,
+            "booking_status": booking.status,
+            "reschedule_id": payment.reschedule_id,
+            "reschedule_status": (
+                payment.reschedule.status
+                if payment.reschedule_id
+                else None
+            )
+        })
+
+        return Response({
+            "payment_status": payment.status,
+            "booking_status": booking.status
+        })
+
+
+class WebhookView(APIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        raw_body = request.body
+        signature = request.headers.get("X-Razorpay-Signature", "")
+
+        if not gateway.verify_webhook_signature(raw_body, signature):
+            return Response(
+                {"detail": "Bad signature."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        event_id = request.headers.get("X-Razorpay-Event-Id", "")
+
+        if not event_id:
+            return Response(
+                {"detail": "Missing event id."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            event = json.loads(raw_body)
+        except ValueError:
+            return Response(
+                {"detail": "Bad JSON."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            with transaction.atomic():
+                _, created = WebhookEvent.objects.get_or_create(
+                    event_id=event_id,
+                    defaults={
+                        "event_type": event.get("event", "")[:50]
+                    }
+                )
+
+                if not created:
+                    return Response({"detail": "Already handled."})
+
+                if event.get("event") in ("payment.captured", "order.paid"):
+                    entity = event["payload"]["payment"]["entity"]
+
+                    services.complete_payment(
+                        entity["order_id"],
+                        entity["id"],
+                        entity["amount"]
+                    )
+
+        except services.PaymentError as error:
+            return Response(
+                {"detail": error.message},
+                status=error.status
+            )
+        except (KeyError, TypeError):
+            return Response(
+                {"detail": "Unexpected payload."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        return Response({"detail": "OK"})
+
+
+@login_required
+def checkout(request, booking_id):
+    print("USER:", request.user)
+    print("USER ID:", request.user.id)
+    print("AUTHENTICATED:", request.user.is_authenticated)
+    print("BOOKING ID:", booking_id)
+
+    try:
+        booking = Booking.objects.get(id=booking_id)
+        print("BOOKING FOUND:", booking.id)
+        print("BOOKING USER:", booking.user)
+        print("BOOKING USER ID:", booking.user_id)
+        print("BOOKING STATUS:", booking.status)
+
+    except Booking.DoesNotExist:
+        print("BOOKING DOES NOT EXIST")
+        raise Http404("Booking does not exist.")
+
+    if booking.user_id != request.user.id:
+        print("BOOKING BELONGS TO ANOTHER USER")
+        raise Http404("Booking not found.")
+
+    return render(request, "checkout.html", {
+        "booking_id": booking.id,
+        "key_id": settings.RAZORPAY_KEY_ID,
+        "booking": booking,
+    })
+# def checkout(request, booking_id):
+#     print("USER:", request.user)
+#     print("AUTHENTICATED:", request.user.is_authenticated)
+#     print("METHOD:", request.method)
+
+#     booking = get_object_or_404(
+#         Booking,
+#         id=booking_id,
+#         user=request.user
+#     )
+
+#     return render(request, "checkout.html", {
+#         "booking_id": booking.id,
+#         "key_id": settings.RAZORPAY_KEY_ID,
+#         "booking": booking,
+#     })
+# def checkout(request, booking_id):
+#     booking = get_object_or_404(
+#         Booking,
+#         id=booking_id,
+#         user=request.user
+#     )
+
+#     return render(request, "checkout.html", {
+#         "booking_id": booking.id,
+#         "key_id": settings.RAZORPAY_KEY_ID,
+#         "booking": booking,
+#     })
+===== templates\resale\marketplace.html =====
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Ticket Resale Marketplace | FlexiTicket{% endblock %}
+
+{% block extra_css %}
+<style>
+    .resale-page {
+        min-height: 75vh;
+        padding: 55px 0;
+    }
+
+    .resale-heading {
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 800;
+    }
+
+    .resale-subtitle {
+        color: #9ca9bd;
+    }
+
+    .resale-card {
+        background: #141c30;
+        border: 1px solid #293650;
+        border-radius: 18px;
+        overflow: hidden;
+        height: 100%;
+        transition: transform .2s ease, border-color .2s ease;
+    }
+
+    .resale-card:hover {
+        transform: translateY(-5px);
+        border-color: #ff4d67;
+    }
+
+    .resale-poster {
+        width: 100%;
+        height: 210px;
+        object-fit: cover;
+        background: #19243a;
+    }
+
+    .resale-body {
+        padding: 20px;
+    }
+
+    .resale-event-title {
+        color: #fff;
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+
+    .resale-detail {
+        color: #aab6c9;
+        font-size: .9rem;
+        margin-bottom: 8px;
+    }
+
+    .resale-price {
+        color: #ff647c;
+        font-size: 1.5rem;
+        font-weight: 800;
+    }
+
+    .resale-empty {
+        background: #141c30;
+        border: 1px dashed #3b4a65;
+        border-radius: 18px;
+        padding: 60px 20px;
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="resale-page">
+    <div class="container">
+
+        <div class="mb-5">
+            <p class="text-uppercase fw-bold mb-2"
+               style="color:#ff647c; letter-spacing:2px;">
+                FLEXITICKET EXCHANGE
+            </p>
+
+            <h1 class="resale-heading text-white">
+                Ticket Resale Marketplace
+            </h1>
+
+            <p class="resale-subtitle">
+                Discover available event tickets listed by other customers.
+            </p>
+        </div>
+
+        {% if listings %}
+            <div class="row g-4">
+
+                {% for listing in listings %}
+                    {% with event=listing.booking_seat.booking.show.event %}
+                    {% with show=listing.booking_seat.booking.show %}
+                    {% with seat=listing.booking_seat.show_seat.seat %}
+
+                    <div class="col-md-6 col-lg-4">
+                        <div class="resale-card">
+
+                            {% if event.poster %}
+                                <img
+                                    src="{{ event.poster.url }}"
+                                    alt="{{ event.title }}"
+                                    class="resale-poster"
+                                >
+                            {% else %}
+                                <div class="resale-poster d-flex align-items-center justify-content-center">
+                                    <span class="text-white">FlexiTicket Event</span>
+                                </div>
+                            {% endif %}
+
+                            <div class="resale-body">
+
+                                <h2 class="resale-event-title">
+                                    {{ event.title }}
+                                </h2>
+
+                                <p class="resale-detail">
+                                    <i class="bi bi-geo-alt"></i>
+                                    {{ event.city }} ·
+                                    {{ show.screen.venue.name }}
+                                </p>
+
+                                <p class="resale-detail">
+                                    Event:
+                                    {{ show.start_time|date:"d M Y, h:i A" }}
+                                </p>
+
+                                <p class="resale-detail">
+                                    Seat: {{ seat.row }}{{ seat.number }}
+                                    · {{ seat.category.name }}
+                                </p>
+
+                                <hr style="border-color:#34415a;">
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <small class="resale-detail">Resale price</small>
+                                        <div class="resale-price">
+                                            ₹{{ listing.resale_price }}
+                                        </div>
+                                    </div>
+
+                                    <span class="badge bg-success">
+                                        Available
+                                    </span>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    {% endwith %}
+                    {% endwith %}
+                    {% endwith %}
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="resale-empty">
+                <h3 class="text-white mb-3">
+                    No tickets available right now
+                </h3>
+
+                <p class="resale-subtitle mb-0">
+                    Check back later for event tickets listed by other customers.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </div>
+</section>
+{% endblock %}
+===== templates\bookings\my_bookings.html =====
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Bookings | FlexiTicket{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="mb-5">
+        <p class="section-label">YOUR FLEXITICKET</p>
+        <h1 class="fw-bold">My Bookings</h1>
+        <p class="text-secondary">
+            Manage your tickets and upcoming experiences.
+        </p>
+        <form method="GET" action="{% url 'my-bookings' %}" class="mb-4">
+
+    <div class="input-group">
+
+        <input
+            type="text"
+            name="search"
+            class="form-control"
+            placeholder="Search by movie, event, booking ID or status..."
+            value="{{ search_query }}"
+        >
+
+        <button type="submit" class="btn btn-flexi">
+            Search
+        </button>
+
+        {% if search_query %}
+            <a href="{% url 'my-bookings' %}" class="btn btn-outline-secondary">
+                Clear
+            </a>
+        {% endif %}
+
+    </div>
+
+</form>
+    </div>
+
+    {% if bookings %}
+
+        <div class="row g-4">
+
+            {% for booking in bookings %}
+
+            <div class="col-12">
+
+                <div class="movie-card p-4">
+
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-4">
+
+                        <div class="d-flex align-items-start gap-4 flex-wrap">
+
+                            <!-- Movie or Event Poster -->
+                            <div>
+                                {% if booking.show.movie and booking.show.movie.poster %}
+                                    <img
+                                        src="{{ booking.show.movie.poster.url }}"
+                                        alt="{{ booking.show.movie.title }}"
+                                        style="width: 120px; height: 170px; object-fit: cover; border-radius: 10px;"
+                                    >
+
+                                {% elif booking.show.event and booking.show.event.poster %}
+                                    <img
+                                        src="{{ booking.show.event.poster.url }}"
+                                        alt="{{ booking.show.event.title }}"
+                                        style="width: 120px; height: 170px; object-fit: cover; border-radius: 10px;"
+                                    >
+
+                                {% else %}
+                                    <div
+                                        class="d-flex align-items-center justify-content-center bg-secondary text-white"
+                                        style="width: 120px; height: 170px; border-radius: 10px;"
+                                    >
+                                        No Poster
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Booking Information -->
+                            <div>
+                                {% if booking.show.movie %}
+                                    <h4 class="fw-bold">
+                                        {{ booking.show.movie.title }}
+                                    </h4>
+                                {% elif booking.show.event %}
+                                    <h4 class="fw-bold">
+                                        {{ booking.show.event.title }}
+                                    </h4>
+                                {% endif %}
+
+                                <p class="text-secondary mb-1">
+                                    Booking #{{ booking.id }}
+                                </p>
+
+                                <p class="text-secondary mb-1">
+                                    {{ booking.show.start_time|date:"d M Y, h:i A" }}
+                                </p>
+
+                                <p class="text-secondary mb-1">
+                                    {{ booking.show.screen.name }}
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <!-- Booking Status -->
+                        <div>
+                            {% if booking.status == "CONFIRMED" %}
+                                <span class="badge bg-success">Confirmed</span>
+                            {% elif booking.status == "PENDING" %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% elif booking.status == "CANCELLED" %}
+                                <span class="badge bg-danger">Cancelled</span>
+                            {% elif booking.status == "EXPIRED" %}
+                                <span class="badge bg-secondary">Expired</span>
+                            {% endif %}
+                        </div>
+
+                    </div>
+
+                    <hr>
+
+                    <p class="mb-2 fw-semibold">Seats</p>
+
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+
+                        
+                    {% for booking_seat in booking.booking_seats.all %}
+                        {% if booking_seat.is_active %}
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <span class="badge bg-secondary p-2">
+                                    {{ booking_seat.show_seat.seat.row }}{{ booking_seat.show_seat.seat.number }}
+                                </span>
+
+                                {% if booking.status == "CONFIRMED" and booking.show.event and booking.show.event.allow_resale %}
+                                    {% for bs in booking.booking_seats.all %}
+                                        {% if bs.is_active %}
+                                        <form method="post" action="{% url 'create-resale-listing' bs.id %}">
+                                            {% csrf_token %}
+                                            <button class="btn btn-outline-primary btn-sm">Sell ticket {{ forloop.counter }}</button>
+                                        </form>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% empty %}
+                        <span class="text-secondary">No active seats</span>
+                    {% endfor %}
+
+
+                    </div>
+
+                    <p class="mb-3">
+                        <strong>Total:</strong>
+                        ₹{{ booking.total_amount }}
+                    </p>
+
+                    {% if booking.status == "CONFIRMED" %}
+                        <a href="{% url 'reschedule-page' booking.id %}" class="btn btn-flexi">
+                            Reschedule
+                        </a>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-message text-center p-5">
+            <h4>No bookings yet</h4>
+            <p class="text-secondary">
+                Your booked tickets will appear here.
+            </p>
+
+            <a href="{% url 'discover' %}" class="btn btn-flexi mt-3">
+                Explore Movies
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+{% endblock %}
+===== templates\checkout.html =====
+
+{% extends "base.html" %}
+
+{% block title %}Payment | FlexiTicket{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 640px;">
+    <div class="booking-summary p-4">
+        <p class="section-label">SECURE CHECKOUT</p>
+        <h2>Pay for booking {{ booking_id }}</h2>
+
+        <div class="alert alert-warning">
+            Razorpay test mode only.
+        </div>
+
+        <p>
+            Booking amount:
+            <strong>₹{{ booking.total_amount }}</strong>
+        </p>
+
+        <button id="pay" class="btn btn-flexi w-100">
+            Pay now
+        </button>
+
+        <p id="message" class="mt-3"></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+    const bookingId = {{ booking_id }};
+    const csrfToken = "{{ csrf_token }}";
+
+    const message = (text) => {
+        document.getElementById("message").textContent = text;
+    };
+
+    document.getElementById("pay").addEventListener("click", async () => {
+        const button = document.getElementById("pay");
+        button.disabled = true;
+        message("Creating payment order...");
+
+        try {
+            const res = await fetch("/api/payments/create-order/", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+                body: JSON.stringify({
+                    booking: bookingId
+                })
+            });
+
+            const order = await res.json();
+
+            if (!res.ok) {
+                throw new Error(order.detail || "Could not create payment order.");
+            }
+
+            const checkout = new Razorpay({
+                key: order.key_id,
+                amount: order.amount,
+                currency: order.currency,
+                order_id: order.order_id,
+                name: "FlexiTicket",
+
+                handler: async function(response) {
+                    message("Verifying payment...");
+
+                    const check = await fetch("/api/payments/verify/", {
+                        method: "POST",
+                        credentials: "same-origin",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": csrfToken
+                        },
+                        body: JSON.stringify(response)
+                    });
+
+                    const result = await check.json();
+
+                    if (!check.ok) {
+                        throw new Error(result.detail || "Payment verification failed.");
+                    }
+
+                    message(
+                        `Payment: ${result.payment_status}. Booking: ${result.booking_status}.`
+                    );
+                }
+            });
+
+            checkout.on("payment.failed", function(response) {
+                message("Payment failed. Please try again.");
+            });
+
+            checkout.open();
+
+        } catch (error) {
+            console.error(error);
+            message(error.message);
+        } finally {
+            button.disabled = false;
+        }
+    });
+</script>
+{% endblock %}

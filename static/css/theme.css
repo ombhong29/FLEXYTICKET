@@ -1,0 +1,3256 @@
+
+/* ==========================================
+   FLEXITICKET GLOBAL THEME
+   Light mode + Dark mode
+========================================== */
+
+/* THEME VARIABLES */
+:root {
+    color-scheme: light;
+
+    --ft-page-bg: #f5f5f5;
+    --ft-surface: #ffffff;
+    --ft-surface-secondary: #f8fafc;
+    --ft-text: #222222;
+    --ft-muted: #666666;
+    --ft-border: #e5e5e5;
+    --ft-input-bg: #ffffff;
+    --ft-accent: #ff4d67;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+
+    --ft-page-bg: #101522;
+    --ft-surface: #192235;
+    --ft-surface-secondary: #202c40;
+    --ft-text: #f1f5f9;
+    --ft-muted: #aab5c5;
+    --ft-border: #344155;
+    --ft-input-bg: #202c40;
+}
+
+/* ==========================================
+   1. WHOLE PAGE
+========================================== */
+
+html,
+body {
+    min-height: 100%;
+}
+
+html[data-theme="dark"],
+html[data-theme="dark"] body {
+    background-color: var(--ft-page-bg) !important;
+    color: var(--ft-text);
+}
+
+html[data-theme="dark"] main {
+    background-color: var(--ft-page-bg);
+    color: var(--ft-text);
+}
+
+/* ==========================================
+   2. COMMON TEXT
+========================================== */
+
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] h4,
+html[data-theme="dark"] h5,
+html[data-theme="dark"] h6,
+html[data-theme="dark"] p,
+html[data-theme="dark"] label,
+html[data-theme="dark"] li,
+html[data-theme="dark"] small {
+    color: var(--ft-text);
+}
+
+html[data-theme="dark"] .text-dark {
+    color: var(--ft-text) !important;
+}
+
+html[data-theme="dark"] .text-muted,
+html[data-theme="dark"] .text-secondary {
+    color: var(--ft-muted) !important;
+}
+
+/* Preserve accent-colored links */
+html[data-theme="dark"] a {
+    color: #ff7185;
+}
+
+/* ==========================================
+   3. COMMON CONTENT SURFACES
+========================================== */
+
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .modal-content,
+html[data-theme="dark"] .dropdown-menu,
+html[data-theme="dark"] .list-group-item,
+html[data-theme="dark"] .popover,
+html[data-theme="dark"] .offcanvas {
+    background-color: var(--ft-surface);
+    color: var(--ft-text);
+    border-color: var(--ft-border);
+}
+
+html[data-theme="dark"] .card-header,
+html[data-theme="dark"] .card-footer {
+    background-color: var(--ft-surface-secondary);
+    color: var(--ft-text);
+    border-color: var(--ft-border);
+}
+
+/* ==========================================
+   4. FORMS AND INPUTS
+========================================== */
+
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] .form-select,
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]),
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+    background-color: var(--ft-input-bg);
+    color: var(--ft-text);
+    border-color: var(--ft-border);
+}
+
+html[data-theme="dark"] .form-control::placeholder,
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: var(--ft-muted);
+    opacity: 1;
+}
+
+html[data-theme="dark"] .form-control:focus,
+html[data-theme="dark"] .form-select:focus {
+    background-color: var(--ft-input-bg);
+    color: var(--ft-text);
+    border-color: var(--ft-accent);
+    box-shadow: 0 0 0 0.2rem rgba(255, 77, 103, 0.15);
+}
+
+/* ==========================================
+   5. TABLES
+========================================== */
+
+html[data-theme="dark"] .table {
+    --bs-table-bg: var(--ft-surface);
+    --bs-table-color: var(--ft-text);
+    --bs-table-border-color: var(--ft-border);
+
+    color: var(--ft-text);
+    border-color: var(--ft-border);
+}
+
+html[data-theme="dark"] .table th,
+html[data-theme="dark"] .table td {
+    color: var(--ft-text);
+    border-color: var(--ft-border);
+}
+
+/* ==========================================
+   6. NAVIGATION AND FOOTER
+========================================== */
+
+html[data-theme="dark"] .flexi-main-navbar {
+    background-color: #151e2e;
+    border-color: var(--ft-border);
+}
+
+html[data-theme="dark"] .flexi-sub-navbar {
+    background-color: #192235;
+    border-color: var(--ft-border);
+}
+
+html[data-theme="dark"] .flexi-subnav-links li a {
+    color: var(--ft-text);
+}
+
+html[data-theme="dark"] .flexi-user-menu > span {
+    color: #ffffff !important;
+}
+
+html[data-theme="light"] .flexi-user-menu > span {
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .flexi-footer {
+    background-color: #0b1020;
+    color: var(--ft-text);
+}
+
+/* ==========================================
+   7. BORDERS AND DIVIDERS
+========================================== */
+
+html[data-theme="dark"] hr,
+html[data-theme="dark"] .border,
+html[data-theme="dark"] .border-top,
+html[data-theme="dark"] .border-bottom {
+    border-color: var(--ft-border) !important;
+}
+
+/* ==========================================
+   8. TRANSITIONS
+========================================== */
+
+body,
+main,
+.card,
+.modal-content,
+.flexi-main-navbar,
+.flexi-sub-navbar,
+.flexi-footer {
+    transition:
+        background-color 0.25s ease,
+        color 0.25s ease,
+        border-color 0.25s ease;
+}
+/* ==========================================
+   9. HOME PAGE - DARK THEME
+========================================== */
+
+html[data-theme="dark"] .content-card,
+html[data-theme="dark"] .show-card,
+html[data-theme="dark"] .experience-card,
+html[data-theme="dark"] .experience-empty,
+html[data-theme="dark"] .empty-message {
+    background-color: var(--ft-surface) !important;
+    color: var(--ft-text);
+    border-color: var(--ft-border);
+}
+
+html[data-theme="dark"] .content-card h5,
+html[data-theme="dark"] .show-card h5,
+html[data-theme="dark"] .experience-card h5,
+html[data-theme="dark"] .section-title {
+    color: var(--ft-text);
+}
+
+html[data-theme="dark"] .card-meta {
+    color: var(--ft-muted) !important;
+}
+
+html[data-theme="dark"] .card-description,
+html[data-theme="dark"] .empty-message {
+    color: var(--ft-muted);
+}
+
+
+/* ==========================================
+   10. DISCOVER PAGE - DARK THEME
+========================================== */
+
+html[data-theme="dark"] .discover-page {
+    background-color: var(--ft-page-bg) !important;
+    color: var(--ft-text);
+}
+
+html[data-theme="dark"] .discover-heading,
+html[data-theme="dark"] .discover-section-heading {
+    color: var(--ft-text);
+}
+
+html[data-theme="dark"] .discover-section-heading h2 {
+    color: var(--ft-text) !important;
+}
+
+html[data-theme="dark"] .discover-sidebar,
+html[data-theme="dark"] .discover-card,
+html[data-theme="dark"] .discover-experience-card {
+    background-color: var(--ft-surface) !important;
+    color: var(--ft-text);
+    border-color: var(--ft-border) !important;
+}
+
+html[data-theme="dark"] .discover-card-body h3,
+html[data-theme="dark"] .discover-experience-card h3,
+html[data-theme="dark"] .discover-sidebar h3 {
+    color: var(--ft-text) !important;
+}
+
+html[data-theme="dark"] .discover-card-meta,
+html[data-theme="dark"] .discover-experience-card > p,
+html[data-theme="dark"] .discover-filter-label {
+    color: var(--ft-muted) !important;
+}
+
+html[data-theme="dark"] .discover-related-event {
+    border-color: var(--ft-border);
+}
+
+html[data-theme="dark"] .discover-empty {
+    background-color: var(--ft-surface);
+    color: var(--ft-muted);
+    border-color: var(--ft-border);
+}
+
+/* Keep Discover accent links unchanged */
+html[data-theme="dark"] .discover-card-link {
+    color: #ff7185;
+}
+
+/* ==========================================
+   11. SEAT PAGE - LIGHT THEME
+========================================== */
+
+html[data-theme="light"] .ft-seat-page {
+    background: #f5f7fb !important;
+    color: #222b3a !important;
+}
+
+/* Header */
+html[data-theme="light"] .ft-seat-header {
+    background:
+        radial-gradient(ellipse at 15% 0%, rgba(255, 77, 103, .08), transparent 45%),
+        linear-gradient(135deg, #ffffff, #edf2f9) !important;
+    border-bottom: 1px solid #e1e7f0;
+}
+
+html[data-theme="light"] .ft-brand-row h1,
+html[data-theme="light"] .ft-movie-info h3,
+html[data-theme="light"] .ft-section-heading h2,
+html[data-theme="light"] .ft-booking-card h3 {
+    color: #202b3c !important;
+}
+
+html[data-theme="light"] .ft-brand-row p,
+html[data-theme="light"] .ft-summary-location,
+html[data-theme="light"] .ft-section-heading p {
+    color: #667085 !important;
+}
+
+/* Movie information */
+html[data-theme="light"] .ft-movie-strip {
+    background: #ffffff !important;
+    border-color: #e1e7f0 !important;
+}
+
+html[data-theme="light"] .ft-show-details span {
+    background: #f1f4f9 !important;
+    color: #344054 !important;
+    border-color: #dce3ed !important;
+}
+
+/* Seat map and category section */
+html[data-theme="light"] .ft-seat-map-card,
+html[data-theme="light"] .ft-category-strip {
+    background: #ffffff !important;
+    border-color: #e1e7f0 !important;
+    color: #263449 !important;
+}
+
+html[data-theme="light"] .ft-category strong {
+    color: #263449 !important;
+}
+
+html[data-theme="light"] .ft-category small {
+    color: #667085 !important;
+}
+
+html[data-theme="light"] .ft-seat-layout .row-label {
+    color: #d9435b !important;
+}
+
+/* Available seats */
+html[data-theme="light"] .ft-seat-layout .seat-button.available {
+    background: #e7eef8 !important;
+    border-color: #a9bad2 !important;
+    color: #263449 !important;
+}
+
+html[data-theme="light"] .ft-seat-layout .seat-button.available:hover {
+    background: #d5e2f3 !important;
+    border-color: #ff7186 !important;
+}
+
+/* Keep selected and unavailable seat colors */
+html[data-theme="light"] .ft-seat-layout .seat-button.selected {
+    background: #ff4d67 !important;
+    border-color: #ff8c9c !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="light"] .ft-seat-layout .seat-button.unavailable {
+    background: #aab3c1 !important;
+    border-color: #aab3c1 !important;
+    color: #ffffff !important;
+}
+
+/* Screen and legend */
+html[data-theme="light"] .ft-screen-area > span {
+    color: #667085 !important;
+}
+
+html[data-theme="light"] .ft-seat-legend,
+html[data-theme="light"] .ft-seat-hint {
+    color: #667085 !important;
+}
+
+html[data-theme="light"] .ft-legend-box.available {
+    background: #e7eef8 !important;
+}
+
+/* Booking summary */
+html[data-theme="light"] .ft-booking-card {
+    background: #ffffff !important;
+    border-color: #e1e7f0 !important;
+    color: #263449 !important;
+    box-shadow: 0 8px 25px rgba(30, 45, 70, .07);
+}
+
+html[data-theme="light"] .ft-summary-movie {
+    background: #f1f4f9 !important;
+    color: #263449 !important;
+}
+
+html[data-theme="light"] .ft-summary-divider {
+    background: #e1e7f0 !important;
+}
+
+html[data-theme="light"] .ft-selected-heading {
+    color: #263449 !important;
+}
+
+html[data-theme="light"] .ft-empty-selection {
+    color: #667085 !important;
+}
+
+html[data-theme="light"] .selected-seat-item {
+    background: #f1f4f9 !important;
+    border-color: #dce3ed !important;
+    color: #263449 !important;
+}
+
+html[data-theme="light"] .ft-total-row span {
+    color: #667085 !important;
+}
+
+html[data-theme="light"] .ft-total-row strong {
+    color: #202b3c !important;
+}
+
+html[data-theme="light"] .ft-secure-note {
+    color: #667085 !important;
+}
+/* ==========================================
+   SEAT PAGE - LIGHT THEME BUTTON TEXT
+========================================== */
+
+/* Main continue button */
+html[data-theme="light"] .ft-continue-button {
+    color: #ffffff !important;
+}
+
+/* Available seats */
+html[data-theme="light"] .ft-seat-layout .seat-button.available {
+    color: #263449 !important;
+}
+
+/* Selected seats */
+html[data-theme="light"] .ft-seat-layout .seat-button.selected {
+    color: #ffffff !important;
+}
+
+/* Unavailable seats */
+html[data-theme="light"] .ft-seat-layout .seat-button.unavailable {
+    color: #ffffff !important;
+}
+
+/* General text inside booking controls */
+html[data-theme="light"] .ft-booking-card button {
+    color: #ffffff !important;
+}
+
+html[data-theme="light"] .ft-booking-card button:disabled {
+    color: #ffffff !important;
+    opacity: 0.65;
+}
+
+/* ==========================================
+   SEAT CATEGORY BOXES - LIGHT THEME
+========================================== */
+
+html[data-theme="light"] .ft-category {
+    background: #f1f4f9 !important;
+    border: 1px solid #dce3ed !important;
+    color: #263449 !important;
+}
+
+html[data-theme="light"] .ft-category strong {
+    color: #263449 !important;
+}
+
+html[data-theme="light"] .ft-category small {
+    color: #667085 !important;
+}
+
+/* Keep category indicator colors */
+html[data-theme="light"] .regular-category .ft-category-dot {
+    background: #4c9fff !important;
+}
+
+html[data-theme="light"] .premium-category .ft-category-dot {
+    background: #b47be8 !important;
+}
+
+/* ==========================================
+   12. RESALE MARKETPLACE - DARK THEME
+========================================== */
+
+/* Main page heading */
+html[data-theme="dark"] .resale-page .resale-heading {
+    color: #f1f5f9 !important;
+}
+
+/* Override Bootstrap text-black */
+html[data-theme="dark"] .resale-page .text-black {
+    color: #f1f5f9 !important;
+}
+
+/* Page subtitle */
+html[data-theme="dark"] .resale-page .resale-subtitle {
+    color: #aab5c5 !important;
+}
+
+/* Section headings */
+html[data-theme="dark"] .resale-page .resale-section-title {
+    color: #f1f5f9 !important;
+}
+
+/* Ticket details */
+html[data-theme="dark"] .resale-page .resale-detail {
+    color: #aab5c5 !important;
+}
+
+/* Ticket titles */
+html[data-theme="dark"] .resale-page .resale-title {
+    color: #f1f5f9 !important;
+}
+
+/* Preserve resale price accent */
+html[data-theme="dark"] .resale-page .resale-price {
+    color: #ff647c !important;
+}
+/* ==========================================
+   RESALE MARKETPLACE - DARK MODE
+========================================== */
+
+html[data-theme="dark"] .resale-page {
+    background-color: var(--ft-page-bg) !important;
+    color: var(--ft-text);
+}
+
+html[data-theme="dark"] .resale-page .resale-heading,
+html[data-theme="dark"] .resale-page .resale-section-title,
+html[data-theme="dark"] .resale-page .resale-title,
+html[data-theme="dark"] .resale-page h1,
+html[data-theme="dark"] .resale-page h2,
+html[data-theme="dark"] .resale-page h3,
+html[data-theme="dark"] .resale-page h4 {
+    color: var(--ft-text) !important;
+}
+
+html[data-theme="dark"] .resale-page .text-black,
+html[data-theme="dark"] .resale-page .resale-subtitle,
+html[data-theme="dark"] .resale-page .resale-detail {
+    color: var(--ft-muted) !important;
+}
+
+html[data-theme="dark"] .resale-page .resale-card,
+html[data-theme="dark"] .resale-page .resale-empty {
+    background-color: var(--ft-surface) !important;
+    border-color: var(--ft-border) !important;
+}
+
+html[data-theme="dark"] .resale-page .resale-card .text-white,
+html[data-theme="dark"] .resale-page .resale-empty .text-white {
+    color: var(--ft-text) !important;
+}
+/* ==========================================
+   EVENT TICKETS PAGE - DARK MODE
+========================================== */
+
+/* Main ticket page */
+html[data-theme="dark"] .ft-ticket-page,
+html[data-theme="dark"] .ft-ticket-main {
+    color: var(--ft-text);
+}
+
+/* Venue heading */
+html[data-theme="dark"] .ft-venue-heading h2 {
+    color: var(--ft-text) !important;
+}
+
+html[data-theme="dark"] .ft-venue-heading p {
+    color: var(--ft-muted) !important;
+}
+
+/* Venue map background */
+html[data-theme="dark"] .ft-venue-canvas {
+    background-color: #202c40 !important;
+    border-color: var(--ft-border) !important;
+}
+
+/* Map toolbar pills */
+html[data-theme="dark"] .ft-map-pill:not(.dark) {
+    background-color: var(--ft-surface) !important;
+    color: var(--ft-text) !important;
+    border-color: var(--ft-border) !important;
+}
+
+/* Ticket category sidebar */
+html[data-theme="dark"] .ft-ticket-sidebar,
+html[data-theme="dark"] .ft-ticket-summary {
+    background-color: var(--ft-surface) !important;
+    border-color: var(--ft-border) !important;
+}
+
+html[data-theme="dark"] .ft-sidebar-heading,
+html[data-theme="dark"] .ft-ticket-summary h3 {
+    color: var(--ft-text) !important;
+}
+
+html[data-theme="dark"] .ft-sidebar-subtitle,
+html[data-theme="dark"] .ft-ticket-summary-location,
+html[data-theme="dark"] .ft-ticket-summary-empty,
+html[data-theme="dark"] .ft-ticket-note {
+    color: var(--ft-muted) !important;
+}
+
+/* Individual category cards */
+html[data-theme="dark"] .ft-ticket-category-card {
+    background-color: var(--ft-surface-secondary) !important;
+    border-color: var(--ft-border) !important;
+}
+
+html[data-theme="dark"] .ft-ticket-category-card:hover,
+html[data-theme="dark"] .ft-ticket-category-card.is-selected {
+    background-color: #303047 !important;
+    border-color: #ff647c !important;
+}
+
+html[data-theme="dark"] .ft-ticket-category-name,
+html[data-theme="dark"] .ft-ticket-quantity {
+    color: var(--ft-text) !important;
+}
+
+html[data-theme="dark"] .ft-ticket-category-description {
+    color: var(--ft-muted) !important;
+}
+
+/* Keep category prices and availability distinguishable */
+html[data-theme="dark"] .ft-ticket-category-price,
+html[data-theme="dark"] .ft-ticket-total strong {
+    color: #ff7185 !important;
+}
+
+html[data-theme="dark"] .ft-ticket-category-availability {
+    color: #55d69e !important;
+}
+
+/* Mini map */
+html[data-theme="dark"] .ft-ticket-mini-map {
+    background-color: #303b50 !important;
+}
+
+/* Quantity buttons */
+html[data-theme="dark"] .ft-ticket-quantity-control button {
+    background-color: var(--ft-surface) !important;
+    color: #ff7185 !important;
+    border-color: #ff7185 !important;
+}
+
+html[data-theme="dark"] .ft-ticket-quantity-control button:disabled {
+    opacity: 0.4;
+}
+
+/* Booking summary */
+html[data-theme="dark"] .ft-ticket-summary-event,
+html[data-theme="dark"] .ft-ticket-summary-heading,
+html[data-theme="dark"] .ft-ticket-summary-item,
+html[data-theme="dark"] .ft-ticket-total {
+    color: var(--ft-text) !important;
+}
+
+html[data-theme="dark"] .ft-ticket-summary-divider {
+    border-color: var(--ft-border) !important;
+}
+
+/* Continue button - preserve pink background */
+html[data-theme="dark"] .ft-ticket-continue {
+    background-color: #e84c64 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .ft-ticket-continue:disabled {
+    background-color: #596273 !important;
+    color: #e2e8f0 !important;
+}
+
+/* Notice */
+html[data-theme="dark"] .ft-ticket-notice {
+    color: #ff8294 !important;
+}
+/* ==========================================
+   EVENT DETAIL PAGE - DARK MODE
+========================================== */
+
+/* Main page and hero */
+html[data-theme="dark"] .ft-event-page {
+    background-color: var(--ft-page-bg) !important;
+    color: var(--ft-text) !important;
+}
+
+html[data-theme="dark"] .ft-event-hero {
+    background-color: var(--ft-surface) !important;
+    border-color: var(--ft-border) !important;
+}
+
+html[data-theme="dark"] .ft-event-hero h1,
+html[data-theme="dark"] .ft-event-page h2,
+html[data-theme="dark"] .ft-event-page h3 {
+    color: var(--ft-text) !important;
+}
+
+/* Event tags */
+html[data-theme="dark"] .ft-event-chip {
+    background-color: var(--ft-surface-secondary) !important;
+    color: var(--ft-text) !important;
+}
+
+/* Rating and booking cards */
+html[data-theme="dark"] .ft-event-rating-card,
+html[data-theme="dark"] .ft-event-booking-card,
+html[data-theme="dark"] .ft-event-section,
+html[data-theme="dark"] .ft-customer-review-card,
+html[data-theme="dark"] .ft-related-card {
+    background-color: var(--ft-surface) !important;
+    border-color: var(--ft-border) !important;
+}
+
+/* Event details */
+html[data-theme="dark"] .ft-event-detail-value,
+html[data-theme="dark"] .ft-event-price-value,
+html[data-theme="dark"] .ft-event-section-title,
+html[data-theme="dark"] .ft-event-description,
+html[data-theme="dark"] .ft-customer-review-name,
+html[data-theme="dark"] .ft-customer-review-comment,
+html[data-theme="dark"] .ft-related-body h3 {
+    color: var(--ft-text) !important;
+}
+
+/* Secondary information */
+html[data-theme="dark"] .ft-event-detail-label,
+html[data-theme="dark"] .ft-event-rating-text,
+html[data-theme="dark"] .ft-event-price-label,
+html[data-theme="dark"] .ft-event-empty,
+html[data-theme="dark"] .ft-customer-review-date,
+html[data-theme="dark"] .ft-related-meta {
+    color: var(--ft-muted) !important;
+}
+
+/* Detail separators */
+html[data-theme="dark"] .ft-event-detail-line,
+html[data-theme="dark"] .ft-event-section,
+html[data-theme="dark"] .ft-related-card {
+    border-color: var(--ft-border) !important;
+}
+
+/* Unavailable message */
+html[data-theme="dark"] .ft-event-unavailable {
+    background-color: var(--ft-surface-secondary) !important;
+    color: var(--ft-muted) !important;
+}
+
+/* Sticky booking bar */
+html[data-theme="dark"] .ft-event-fixed-booking {
+    background-color: var(--ft-surface) !important;
+    border-color: var(--ft-border) !important;
+}
+
+html[data-theme="dark"] .ft-event-fixed-subtitle {
+    color: var(--ft-muted) !important;
+}
+
+/* Booking modal */
+html[data-theme="dark"] .ft-event-modal-content {
+    background-color: var(--ft-surface) !important;
+    color: var(--ft-text) !important;
+}
+
+html[data-theme="dark"] .ft-event-modal-content h2,
+html[data-theme="dark"] .ft-event-modal-content h3,
+html[data-theme="dark"] .ft-event-modal-content p {
+    color: var(--ft-text) !important;
+}
+
+html[data-theme="dark"] .ft-event-modal-subtitle {
+    color: var(--ft-muted) !important;
+}
+
+html[data-theme="dark"] .ft-event-quantity-btn {
+    background-color: var(--ft-surface-secondary) !important;
+    color: var(--ft-text) !important;
+    border-color: var(--ft-border) !important;
+}
+
+html[data-theme="dark"] .ft-event-quantity-btn.active {
+    background-color: #3b2632 !important;
+    color: #ff7185 !important;
+    border-color: #ff7185 !important;
+}
+
+/* Preserve pink action buttons and accent colours */
+html[data-theme="dark"] .ft-event-book-btn,
+html[data-theme="dark"] .ft-event-fixed-button,
+html[data-theme="dark"] .ft-event-modal-continue,
+html[data-theme="dark"] .ft-rate-now-btn {
+    color: #ffffff !important;
+}
+/* ==========================================
+   EVENT DETAIL - RATING SECTION DARK MODE
+========================================== */
+
+html[data-theme="dark"] .ft-event-rating-row {
+    color: var(--ft-text) !important;
+}
+
+html[data-theme="dark"] .ft-event-rating-score {
+    color: var(--ft-text) !important;
+}
+
+html[data-theme="dark"] .ft-event-rating-row .fw-semibold {
+    color: var(--ft-text) !important;
+}
+
+html[data-theme="dark"] .ft-event-rating-text {
+    color: var(--ft-muted) !important;
+}
+
+/* Keep rating star pink */
+html[data-theme="dark"] .ft-event-rating-score span {
+    color: #e84c64 !important;
+}
+/* Fix event rating text visibility */
+html[data-theme="dark"] .ft-event-rating-row .ft-event-rating-score {
+    color: #f1f5f9 !important;
+    background: transparent !important;
+}
+
+html[data-theme="dark"] .ft-event-rating-row .ft-event-rating-score:not(span) {
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .ft-event-rating-row .fw-semibold {
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .ft-event-rating-row .ft-event-rating-text {
+    color: #aab5c5 !important;
+}
+
+html[data-theme="dark"] .ft-event-rating-row .ft-event-rating-score span {
+    color: #e84c64 !important;
+}
+/* Event rating row - dark mode background */
+html[data-theme="dark"] .ft-event-rating-row {
+    background-color: var(--ft-surface) !important;
+    color: var(--ft-text) !important;
+    border: 1px solid var(--ft-border) !important;
+    border-radius: 10px;
+}
+
+/* Rating text */
+html[data-theme="dark"] .ft-event-rating-score {
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .ft-event-rating-row .fw-semibold {
+    color: #f1f5f9 !important;
+}
+
+html[data-theme="dark"] .ft-event-rating-text {
+    color: #aab5c5 !important;
+}
+/* ==========================================
+   FLEXITICKET FOOTER - DARK MODE
+========================================== */
+
+html[data-theme="dark"] .flexi-footer {
+    background-color: #0b1020 !important;
+    color: #f1f5f9 !important;
+    border-top: 1px solid #344155 !important;
+}
+
+/* Brand heading */
+html[data-theme="dark"] .flexi-footer .flexi-brand {
+    color: #f1f5f9 !important;
+}
+
+/* Brand accent */
+html[data-theme="dark"] .flexi-footer .flexi-brand span {
+    color: #ff4d67 !important;
+}
+
+/* Section headings */
+html[data-theme="dark"] .flexi-footer h6 {
+    color: #f1f5f9 !important;
+}
+
+/* Brand description */
+html[data-theme="dark"] .flexi-footer .footer-description {
+    color: #aab5c5 !important;
+}
+
+/* Footer navigation links */
+html[data-theme="dark"] .flexi-footer ul li a {
+    color: #cbd5e1 !important;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+/* Link hover */
+html[data-theme="dark"] .flexi-footer ul li a:hover {
+    color: #ff4d67 !important;
+}
+
+/* Horizontal separator */
+html[data-theme="dark"] .flexi-footer hr {
+    border-color: #64748b !important;
+    opacity: 0.4;
+}
+
+/* Copyright */
+html[data-theme="dark"] .flexi-footer .text-secondary {
+    color: #94a3b8 !important;
+}
+
+/* ==========================================
+   EVENT DETAIL - STICKY BOOKING BAR DARK MODE
+========================================== */
+
+html[data-theme="dark"] .ft-event-fixed-bar {
+    background-color: #192235 !important;
+    color: #f1f5f9 !important;
+    border-top: 1px solid #344155 !important;
+    box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.25) !important;
+}
+
+/* Event title */
+html[data-theme="dark"] .ft-event-fixed-title {
+    color: #f1f5f9 !important;
+}
+
+/* Event date and time */
+html[data-theme="dark"] .ft-event-fixed-subtitle {
+    color: #aab5c5 !important;
+}
+
+/* Preserve pink booking button */
+html[data-theme="dark"] .ft-event-fixed-button {
+    background-color: #e84c64 !important;
+    color: #ffffff !important;
+    border: none !important;
+}
+
+html[data-theme="dark"] .ft-event-fixed-button:hover {
+    background-color: #ff4d67 !important;
+    color: #ffffff !important;
+}
+/* ==========================================
+   MOVIE SHOWTIMES PAGE - DARK MODE
+========================================== */
+
+/* Main page */
+html[data-theme="dark"] .ft-showtimes-page {
+    background: var(--ft-page-bg) !important;
+    color: var(--ft-text) !important;
+}
+
+/* Movie heading card */
+html[data-theme="dark"] .ft-movie-heading {
+    background: var(--ft-surface) !important;
+    border-color: var(--ft-border) !important;
+}
+
+html[data-theme="dark"] .ft-movie-heading h1 {
+    color: var(--ft-text) !important;
+}
+
+/* Movie runtime and category */
+html[data-theme="dark"] .ft-movie-meta span {
+    color: var(--ft-muted) !important;
+    border-color: var(--ft-border) !important;
+}
+
+/* Date selector */
+html[data-theme="dark"] .ft-date-bar {
+    background: var(--ft-surface) !important;
+    border-color: var(--ft-border) !important;
+}
+
+html[data-theme="dark"] .ft-date-option {
+    color: var(--ft-text) !important;
+}
+
+html[data-theme="dark"] .ft-date-option.active {
+    background: #ff4d67 !important;
+    color: #ffffff !important;
+}
+
+html[data-theme="dark"] .ft-date-option:not(.active):hover {
+    background: #303047 !important;
+    color: #ff7185 !important;
+}
+
+/* Selected date and availability legend */
+html[data-theme="dark"] .ft-filter-bar {
+    background: var(--ft-surface) !important;
+    color: var(--ft-muted) !important;
+    border-color: var(--ft-border) !important;
+}
+
+html[data-theme="dark"] .ft-availability-legend {
+    color: var(--ft-muted) !important;
+}
+
+/* Cinema cards */
+html[data-theme="dark"] .ft-cinema-card {
+    background: var(--ft-surface) !important;
+    color: var(--ft-text) !important;
+    border: 1px solid var(--ft-border) !important;
+}
+
+html[data-theme="dark"] .ft-cinema-name {
+    color: var(--ft-text) !important;
+}
+
+html[data-theme="dark"] .ft-cinema-location {
+    color: var(--ft-muted) !important;
+}
+
+/* Empty state */
+html[data-theme="dark"] .ft-empty-state {
+    background: var(--ft-surface) !important;
+    color: var(--ft-text) !important;
+    border: 1px solid var(--ft-border) !important;
+}
+
+html[data-theme="dark"] .ft-empty-state h4 {
+    color: var(--ft-text) !important;
+}
+
+html[data-theme="dark"] .ft-empty-state p {
+    color: var(--ft-muted) !important;
+}
+
+/* Preserve showtime availability indicators */
+html[data-theme="dark"] .ft-showtime-button {
+    background: var(--ft-surface-secondary) !important;
+}
+/* ==========================================
+   EVENT TICKET QUANTITY MODAL - DARK MODE
+========================================== */
+
+html[data-theme="dark"] .ft-event-modal-box {
+    background-color: var(--ft-surface) !important;
+    color: var(--ft-text) !important;
+    border: 1px solid var(--ft-border);
+}
+
+html[data-theme="dark"] .ft-event-modal-header {
+    border-bottom-color: var(--ft-border) !important;
+}
+
+html[data-theme="dark"] .ft-event-modal-header h3,
+html[data-theme="dark"] .ft-event-modal-body,
+html[data-theme="dark"] .ft-event-category-list,
+html[data-theme="dark"] .ft-event-category-item,
+html[data-theme="dark"] .ft-event-category-item > span:first-child {
+    color: var(--ft-text) !important;
+}
+
+html[data-theme="dark"] .ft-event-modal-subtitle {
+    color: var(--ft-muted) !important;
+}
+
+html[data-theme="dark"] .ft-event-modal-close {
+    color: var(--ft-muted) !important;
+}
+
+html[data-theme="dark"] .ft-event-quantity-btn {
+    background-color: var(--ft-surface-secondary) !important;
+    color: var(--ft-text) !important;
+    border-color: var(--ft-border) !important;
+}
+
+html[data-theme="dark"] .ft-event-quantity-btn.active {
+    background-color: #3b2632 !important;
+    color: #ff7185 !important;
+    border-color: #ff7185 !important;
+}
+
+html[data-theme="dark"] .ft-event-category-item {
+    border-bottom-color: var(--ft-border) !important;
+}
+
+html[data-theme="dark"] .ft-event-modal-footer {
+    border-top-color: var(--ft-border) !important;
+}
+
+html[data-theme="dark"] .ft-event-modal-continue {
+    color: #ffffff !important;
+}
+
+/* ==========================================
+   GLOBAL DARK THEME - WHITE BUTTON TEXT
+========================================== */
+
+/* All buttons */
+html[data-theme="dark"] button,
+html[data-theme="dark"] .btn,
+html[data-theme="dark"] a.btn,
+html[data-theme="dark"] input[type="button"],
+html[data-theme="dark"] input[type="submit"],
+html[data-theme="dark"] input[type="reset"],
+html[data-theme="dark"] [role="button"] {
+    color: #ffffff !important;
+}
+
+/* Button text and icons */
+html[data-theme="dark"] button *,
+html[data-theme="dark"] .btn *,
+html[data-theme="dark"] a.btn * {
+    color: #ffffff !important;
+}
+
+/* Disabled buttons */
+html[data-theme="dark"] button:disabled,
+html[data-theme="dark"] .btn:disabled,
+html[data-theme="dark"] .btn.disabled {
+    color: #ffffff !important;
+    opacity: 0.65;
+}
+
+
+/* =========================================
+   FLEXITICKET - PROFESSIONAL NAVBAR
+   Append at the bottom of theme.css
+========================================= */
+
+:root {
+    --nav-bg: #ffffff;
+    --nav-text: #202b3c;
+    --nav-muted: #718096;
+    --nav-border: #e8edf3;
+    --nav-input-bg: #f7f9fc;
+    --nav-accent: #ff4965;
+    --nav-accent-hover: #e93654;
+    --nav-shadow: 0 4px 18px rgba(20, 32, 55, 0.06);
+}
+
+/* MAIN NAVBAR */
+
+.flexi-main-navbar {
+    position: relative;
+    z-index: 1050;
+    width: 100%;
+    background: var(--nav-bg);
+    border-bottom: 1px solid var(--nav-border);
+    box-shadow: var(--nav-shadow);
+}
+
+.flexi-main-navbar-inner {
+    min-height: 88px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+/* BRAND */
+
+.flexi-brand {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex-shrink: 0;
+    text-decoration: none !important;
+    line-height: 1.1;
+}
+
+.flexi-brand .brand-name {
+    color: #a91420;
+    font-size: 29px;
+    font-weight: 850;
+    letter-spacing: -1.3px;
+    transition: color 0.2s ease;
+}
+
+.flexi-brand:hover .brand-name {
+    color: var(--nav-accent);
+}
+
+.flexi-brand .brand-tagline {
+    margin-top: 6px;
+    color: #657084;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+/* SEARCH BAR */
+
+.flexi-search-form {
+    height: 46px;
+    min-width: 250px;
+    max-width: 650px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: var(--nav-input-bg);
+    border: 1px solid #dce3ed;
+    border-radius: 13px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.flexi-search-form:focus-within {
+    border-color: var(--nav-accent);
+    box-shadow: 0 0 0 3px rgba(255, 73, 101, 0.12);
+}
+
+.flexi-search-form .search-icon {
+    padding-left: 15px;
+    color: #8994a5;
+    font-size: 21px;
+}
+
+.flexi-search-form input {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    padding: 0 12px;
+    color: var(--nav-text);
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 13px;
+}
+
+.flexi-search-form input::placeholder {
+    color: #8b96a7;
+}
+
+.flexi-search-form button {
+    align-self: stretch;
+    padding: 0 23px;
+    color: #ffffff;
+    background: var(--nav-accent);
+    border: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background 0.2s ease;
+}
+
+.flexi-search-form button:hover {
+    background: var(--nav-accent-hover);
+}
+
+/* RIGHT SIDE */
+
+.flexi-navbar-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.flexi-location-form {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    position: relative;
+    margin: 0;
+}
+
+.location-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 40px;
+    color: var(--nav-text);
+    font-size: 19px;
+}
+
+/* CITY COMBOBOX */
+
+.city-combobox {
+    position: relative;
+    width: 135px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    background: var(--nav-input-bg);
+    border: 1px solid var(--nav-border);
+    border-radius: 9px;
+}
+
+.city-combobox input {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 0 7px 0 12px;
+    color: var(--nav-text);
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.city-dropdown-btn {
+    width: 30px;
+    height: 100%;
+    color: var(--nav-text);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.city-dropdown {
+    position: absolute;
+    top: calc(100% + 9px);
+    left: 0;
+    z-index: 1100;
+    width: 220px;
+    max-height: 290px;
+    overflow-y: auto;
+    padding: 8px;
+    background: var(--nav-bg);
+    border: 1px solid var(--nav-border);
+    border-radius: 12px;
+    box-shadow: 0 12px 35px rgba(20, 32, 55, 0.16);
+}
+
+.city-search-heading {
+    padding: 9px 10px;
+    color: var(--nav-muted);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+}
+
+.city-option {
+    padding: 10px;
+    color: var(--nav-text);
+    border-radius: 7px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.city-option:hover {
+    color: var(--nav-accent);
+    background: rgba(255, 73, 101, 0.09);
+}
+
+.city-no-result {
+    display: none;
+    padding: 12px;
+    color: var(--nav-muted);
+    font-size: 12px;
+}
+
+.city-set-btn,
+.detect-location-btn {
+    height: 40px;
+    padding: 0 13px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.city-set-btn {
+    color: #ffffff;
+    background: var(--nav-accent);
+    border: 1px solid var(--nav-accent);
+}
+
+.city-set-btn:hover {
+    background: var(--nav-accent-hover);
+}
+
+.detect-location-btn {
+    color: var(--nav-text);
+    background: var(--nav-input-bg);
+    border: 1px solid var(--nav-border);
+}
+
+.detect-location-btn:hover {
+    color: var(--nav-accent);
+    border-color: var(--nav-accent);
+}
+
+.location-status {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    color: var(--nav-muted);
+    font-size: 11px;
+}
+
+/* USER AND LOGIN */
+
+.flexi-user-menu {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-left: 8px;
+}
+
+.flexi-user-menu > span {
+    max-width: 100px;
+    overflow: hidden;
+    color: var(--nav-text);
+    font-size: 13px;
+    font-weight: 750;
+    text-overflow: ellipsis;
+}
+
+.flexi-user-menu form {
+    margin: 0;
+}
+
+.flexi-login-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 18px;
+    color: #ffffff !important;
+    background: var(--nav-accent);
+    border: 1px solid var(--nav-accent);
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 750;
+    text-decoration: none !important;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.flexi-login-btn:hover {
+    color: #ffffff !important;
+    background: var(--nav-accent-hover);
+    border-color: var(--nav-accent-hover);
+    transform: translateY(-1px);
+}
+
+/* =========================================
+   SECONDARY NAVBAR
+========================================= */
+
+.flexi-sub-navbar {
+    position: relative;
+    z-index: 1040;
+    width: 100%;
+    min-height: 53px;
+    background: #ffffff;
+    border-bottom: 1px solid var(--nav-border);
+}
+
+.flexi-sub-navbar > .container {
+    min-height: 53px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.flexi-subnav-menu {
+    width: 100%;
+}
+
+.flexi-subnav-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.flexi-subnav-links li {
+    display: flex;
+    align-items: center;
+}
+
+.flexi-subnav-links li > a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 0 16px;
+    color: #4b5668;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.flexi-subnav-links li > a:hover {
+    color: var(--nav-accent);
+    background: rgba(255, 73, 101, 0.07);
+}
+
+/* Active link - add .active to the current page link */
+
+.flexi-subnav-links li > a.active {
+    color: var(--nav-accent);
+    background: rgba(255, 73, 101, 0.08);
+}
+
+.flexi-subnav-links li > a.active::after {
+    content: "";
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 2px;
+    height: 2px;
+    background: var(--nav-accent);
+    border-radius: 5px;
+}
+
+/* DARK MODE BUTTON */
+
+.theme-toggle-item {
+    margin-left: 8px;
+}
+
+.theme-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 15px;
+    color: #344054;
+    background: #f4f6f9;
+    border: 1px solid #e0e5ed;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+    color: var(--nav-accent);
+    border-color: var(--nav-accent);
+    background: #fff5f6;
+}
+
+.flexi-subnav-toggle {
+    display: none;
+}
+
+/* =========================================
+   RESPONSIVE NAVBAR
+========================================= */
+
+@media (max-width: 1100px) {
+    .flexi-main-navbar-inner {
+        gap: 15px;
+    }
+
+    .flexi-brand .brand-name {
+        font-size: 25px;
+    }
+
+    .flexi-search-form {
+        max-width: 450px;
+    }
+
+    .city-combobox {
+        width: 115px;
+    }
+
+    .flexi-navbar-right {
+        gap: 6px;
+    }
+
+    .flexi-subnav-links {
+        gap: 3px;
+    }
+}
+
+@media (max-width: 850px) {
+    .flexi-main-navbar-inner {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .flexi-brand {
+        order: 1;
+    }
+
+    .flexi-navbar-right {
+        order: 2;
+    }
+
+    .flexi-search-form {
+        order: 3;
+        flex: 0 0 100%;
+        max-width: none;
+    }
+
+    .flexi-subnav-links {
+        flex-wrap: wrap;
+        gap: 3px;
+    }
+}
+
+@media (max-width: 600px) {
+    .flexi-main-navbar-inner {
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    .flexi-brand .brand-name {
+        font-size: 23px;
+    }
+
+    .flexi-brand .brand-tagline {
+        font-size: 8px;
+        letter-spacing: 2px;
+    }
+
+    .flexi-navbar-right {
+        gap: 5px;
+    }
+
+    .location-icon {
+        display: none;
+    }
+
+    .city-combobox {
+        width: 105px;
+    }
+
+    .detect-location-btn {
+        padding: 0 9px;
+    }
+
+    .flexi-user-menu {
+        gap: 6px;
+        padding-left: 0;
+    }
+
+    .flexi-user-menu > span {
+        max-width: 65px;
+    }
+
+    .flexi-login-btn {
+        min-height: 36px;
+        padding: 0 11px;
+    }
+
+    .flexi-sub-navbar > .container {
+        display: block;
+        padding-top: 7px;
+        padding-bottom: 7px;
+    }
+
+    .flexi-subnav-toggle {
+        display: block;
+        width: 100%;
+        padding: 10px 13px;
+        color: var(--nav-text);
+        background: var(--nav-input-bg);
+        border: 1px solid var(--nav-border);
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        text-align: left;
+    }
+
+    .flexi-subnav-links {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 3px;
+        padding-top: 8px;
+    }
+
+    .flexi-subnav-links li > a {
+        width: 100%;
+        min-height: 39px;
+    }
+
+    .theme-toggle-item {
+        margin-left: 0;
+    }
+
+    .theme-toggle-btn {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
+
+/* ==========================================
+   FLEXITICKET PREMIUM NAVBAR THEME
+   Midnight Navy + Ruby Red
+========================================== */
+
+:root {
+    --nav-bg: #111c32;
+    --nav-text: #f7f9fc;
+    --nav-muted: #aab6c9;
+    --nav-border: rgba(255,255,255,0.10);
+    --nav-input-bg: #1c2a43;
+    --nav-accent: #e83f5b;
+    --nav-accent-hover: #ff5870;
+    --nav-shadow: 0 5px 22px rgba(8,15,30,0.20);
+}
+
+/* MAIN NAVBAR */
+
+.flexi-main-navbar {
+    background: linear-gradient(
+        110deg,
+        #101a2e 0%,
+        #172640 55%,
+        #1d2b45 100%
+    );
+    border-bottom: 1px solid rgba(255,255,255,0.09);
+    box-shadow: 0 5px 22px rgba(8,15,30,0.18);
+}
+
+/* BRAND */
+
+.flexi-brand .brand-name {
+    color: #ffffff;
+    font-size: 30px;
+    font-weight: 850;
+    letter-spacing: -1.2px;
+    text-shadow: 0 2px 12px rgba(232,63,91,0.15);
+}
+
+.flexi-brand .brand-name::first-letter {
+    color: #ff526c;
+}
+
+.flexi-brand:hover .brand-name {
+    color: #ff7085;
+}
+
+.flexi-brand .brand-tagline {
+    color: #aab8ce;
+    letter-spacing: 2.8px;
+}
+
+/* SEARCH */
+
+.flexi-search-form {
+    background: #f7f9fc;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.10);
+}
+
+.flexi-search-form:focus-within {
+    border-color: #ff637b;
+    box-shadow: 0 0 0 4px rgba(232,63,91,0.18);
+}
+
+.flexi-search-form button {
+    background: linear-gradient(135deg,#e83f5b,#c92d4b);
+    font-weight: 750;
+}
+
+.flexi-search-form button:hover {
+    background: linear-gradient(135deg,#ff5870,#e83f5b);
+}
+
+/* LOCATION */
+
+.location-icon {
+    color: #f7f9fc;
+}
+
+.city-combobox {
+    background: #f7f9fc;
+    border: 1px solid #d9e0eb;
+}
+
+.city-combobox:focus-within {
+    border-color: #e83f5b;
+    box-shadow: 0 0 0 3px rgba(232,63,91,0.13);
+}
+
+.city-dropdown {
+    background: #ffffff;
+    border: 1px solid #e1e6ef;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.20);
+}
+
+.city-option:hover {
+    color: #d52f4d;
+    background: #fff0f2;
+}
+
+.city-set-btn {
+    background: #e83f5b;
+    border-color: #e83f5b;
+}
+
+.city-set-btn:hover {
+    background: #c92d4b;
+    border-color: #c92d4b;
+}
+
+.detect-location-btn {
+    color: #f7f9fc;
+    background: #253650;
+    border: 1px solid #43536c;
+}
+
+.detect-location-btn:hover {
+    color: #ffffff;
+    background: #304561;
+    border-color: #e83f5b;
+}
+
+/* LOGIN / LOGOUT */
+
+.flexi-user-menu > span {
+    color: #ffffff;
+}
+
+.flexi-login-btn {
+    background: linear-gradient(135deg,#e83f5b,#c92d4b);
+    border-color: #e83f5b;
+    box-shadow: 0 3px 10px rgba(232,63,91,0.18);
+}
+
+.flexi-login-btn:hover {
+    background: #ff5870;
+    border-color: #ff5870;
+}
+
+/* SECONDARY NAVBAR */
+
+.flexi-sub-navbar {
+    background: #ffffff;
+    border-bottom: 1px solid #e5eaf1;
+    box-shadow: 0 3px 12px rgba(17,28,50,0.06);
+}
+
+.flexi-subnav-links {
+    gap: 10px;
+}
+
+.flexi-subnav-links li > a {
+    color: #344054;
+    font-weight: 750;
+    transition: all 0.2s ease;
+}
+
+.flexi-subnav-links li > a:hover {
+    color: #e83f5b;
+    background: #fff0f2;
+}
+
+.flexi-subnav-links li > a.active {
+    color: #d52f4d;
+    background: #fff0f2;
+}
+
+.flexi-subnav-links li > a.active::after {
+    background: #e83f5b;
+    height: 3px;
+}
+
+/* THEME BUTTON */
+
+.theme-toggle-btn {
+    color: #344054;
+    background: #f3f6fa;
+    border: 1px solid #e1e6ef;
+    border-radius: 10px;
+}
+
+.theme-toggle-btn:hover {
+    color: #d52f4d;
+    background: #fff0f2;
+    border-color: #e83f5b;
+}
+
+/* MOBILE MENU */
+
+.flexi-subnav-toggle {
+    color: #ffffff;
+    background: #172640;
+    border: 1px solid #344763;
+}
+
+@media (max-width: 600px) {
+    .flexi-subnav-links li > a {
+        color: #344054;
+    }
+
+    .flexi-subnav-links li > a:hover {
+        color: #e83f5b;
+    }
+}
+
+/* ACCESSIBILITY */
+
+.flexi-main-navbar button:focus-visible,
+.flexi-sub-navbar button:focus-visible,
+.flexi-sub-navbar a:focus-visible {
+    outline: 3px solid #ff8295;
+    outline-offset: 3px;
+}
+
+/* =========================================
+   FLEXITICKET - COMPACT PREMIUM NAVBAR
+========================================= */
+
+/* Main navbar */
+.flexi-main-navbar {
+    background: linear-gradient(120deg, #111c32, #1c2b46) !important;
+    border-bottom: 1px solid #2c3b54 !important;
+}
+
+.flexi-main-navbar-inner {
+    min-height: 76px !important;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 10px 28px !important;
+    gap: 22px !important;
+}
+
+/* Brand */
+.flexi-main-navbar .flexi-brand {
+    flex: 0 0 205px !important;
+    min-width: 205px !important;
+}
+
+/* Search */
+.flexi-main-navbar .flexi-search-form {
+    flex: 1 1 auto !important;
+    min-width: 220px !important;
+    max-width: 650px !important;
+}
+
+/* Right controls */
+.flexi-main-navbar .flexi-navbar-right {
+    flex: 0 0 auto !important;
+    gap: 12px !important;
+}
+
+/* Secondary navbar */
+.flexi-sub-navbar {
+    background: #ffffff !important;
+    border-bottom: 1px solid #e4e9f1 !important;
+    box-shadow: 0 4px 12px rgba(17, 28, 50, 0.07) !important;
+}
+
+.flexi-sub-navbar .container {
+    max-width: 1600px !important;
+    padding: 0 28px !important;
+}
+
+.flexi-subnav-menu {
+    justify-content: flex-start !important;
+}
+
+.flexi-subnav-links {
+    width: 100%;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    padding: 7px 0 !important;
+    margin: 0 !important;
+}
+
+.flexi-subnav-links li > a {
+    display: inline-flex !important;
+    align-items: center;
+    min-height: 40px;
+    padding: 9px 19px !important;
+    border-radius: 9px !important;
+    color: #344054 !important;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+/* Hover */
+.flexi-subnav-links li > a:hover {
+    color: #d52f4d !important;
+    background: #fff0f2 !important;
+}
+
+/* Current page */
+.flexi-subnav-links li > a.active {
+    color: #ffffff !important;
+    background: #e83f5b !important;
+    box-shadow: 0 3px 10px rgba(232, 63, 91, 0.2);
+}
+
+.flexi-subnav-links li > a.active::after {
+    display: none !important;
+}
+
+/* Theme toggle */
+.theme-toggle-btn {
+    min-height: 40px;
+    padding: 8px 14px !important;
+}
+
+/* Smaller screens */
+@media (max-width: 1199px) {
+    .flexi-main-navbar-inner {
+        flex-wrap: wrap !important;
+    }
+
+    .flexi-main-navbar .flexi-search-form {
+        order: 3;
+        flex: 1 1 100% !important;
+        max-width: 100% !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .flexi-main-navbar-inner {
+        padding: 12px 16px !important;
+    }
+
+    .flexi-sub-navbar .container {
+        padding: 0 12px !important;
+    }
+
+    .flexi-subnav-links {
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+    }
+
+    .flexi-subnav-links li > a {
+        padding: 8px 12px !important;
+    }
+}
+
+/* =========================================
+   FLEXITICKET - PREMIUM MOVIES PAGE
+========================================= */
+
+body {
+    background: #f5f7fb;
+}
+
+/* Movies page content */
+.container.py-5 {
+    max-width: 1500px;
+}
+
+/* Movies page heading */
+.container.py-5 > .mb-5 {
+    margin-bottom: 36px !important;
+}
+
+.container.py-5 .section-label {
+    color: #e83f5b;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.container.py-5 h1 {
+    color: #172640;
+    font-size: clamp(30px, 3vw, 42px);
+    font-weight: 800;
+    letter-spacing: -1.2px;
+    margin-bottom: 10px;
+}
+
+.container.py-5 > .mb-5 p:last-child {
+    color: #788397 !important;
+    font-size: 15px;
+}
+
+/* Movie cards */
+.movie-card {
+    background: #ffffff;
+    border: 1px solid #e9edf4;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 5px 18px rgba(23, 38, 64, 0.06);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.movie-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 14px 32px rgba(23, 38, 64, 0.13);
+}
+
+/* Movie posters */
+.movie-poster-link {
+    background: #e9edf4;
+    overflow: hidden;
+}
+
+.movie-poster {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.movie-card:hover .movie-poster {
+    transform: scale(1.045);
+}
+
+/* Movie information */
+.movie-card-body {
+    padding: 17px !important;
+}
+
+.movie-title {
+    color: #172640;
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 9px;
+    line-height: 1.4;
+}
+
+.movie-info {
+    color: #7c8799;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+/* Book Now button */
+.movie-card-body .btn-flexi {
+    background: linear-gradient(110deg, #e83f5b, #d52f4d);
+    border: none;
+    border-radius: 9px;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 750;
+    padding: 11px 12px;
+    margin-top: auto;
+    transition: all 0.2s ease;
+}
+
+.movie-card-body .btn-flexi:hover {
+    background: #bd2945;
+    color: #ffffff;
+    box-shadow: 0 5px 14px rgba(232, 63, 91, 0.25);
+}
+
+/* Empty state */
+.empty-message {
+    background: #ffffff;
+    border: 1px solid #e9edf4;
+    border-radius: 16px;
+    box-shadow: 0 5px 18px rgba(23, 38, 64, 0.05);
+}
+
+/* Responsive spacing */
+@media (max-width: 768px) {
+    .container.py-5 {
+        padding-top: 28px !important;
+        padding-bottom: 28px !important;
+    }
+
+    .movie-card-body {
+        padding: 12px !important;
+    }
+
+    .movie-title {
+        font-size: 14px;
+    }
+}
+
+/* =========================================
+   FLEXITICKET - CIRCULAR PROFILE DROPDOWN
+========================================= */
+
+.flexi-profile-menu {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.flexi-profile-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.7);
+    background: linear-gradient(135deg, #ff7186, #d52f4d);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(232,63,91,0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.flexi-profile-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(232,63,91,0.35);
+}
+
+.flexi-profile-initial {
+    font-size: 19px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.flexi-profile-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% + 13px);
+    right: 0;
+    width: 230px;
+    padding: 15px;
+    background: #ffffff;
+    border: 1px solid #e8edf4;
+    border-radius: 13px;
+    box-shadow: 0 12px 35px rgba(15,23,42,0.17);
+    z-index: 1100;
+}
+
+.flexi-profile-dropdown.show {
+    display: block;
+}
+
+.flexi-profile-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 5px 3px 10px;
+}
+
+.flexi-profile-label {
+    color: #98a2b3;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.flexi-profile-info strong {
+    color: #172640;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+.flexi-profile-divider {
+    height: 1px;
+    background: #edf0f5;
+    margin: 8px 0;
+}
+
+.flexi-profile-dropdown form {
+    margin: 0;
+}
+
+.flexi-profile-logout {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #d52f4d;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+
+.flexi-profile-logout:hover {
+    background: #fff0f2;
+}
+
+.flexi-profile-logout span {
+    font-size: 18px;
+}
+
+/* Space between city selector and profile */
+.flexi-navbar-right {
+    gap: 22px !important;
+}
+
+.flexi-profile-menu {
+    margin-left: 8px;
+    flex-shrink: 0;
+}
+
+/* =========================================
+   PREMIUM LOCATION SECTION
+========================================= */
+
+.flexi-main-navbar .flexi-location-form {
+    height: 46px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 9px;
+    background: #19243a !important;
+    border: 1px solid #34415a !important;
+    border-radius: 12px !important;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.10);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.flexi-main-navbar .flexi-location-form:hover {
+    border-color: #65738b !important;
+}
+
+.flexi-main-navbar .flexi-location-form:focus-within {
+    border-color: #ff4d67 !important;
+    box-shadow: 0 0 0 3px rgba(255, 77, 103, 0.12);
+}
+
+.flexi-main-navbar .flexi-location-form .location-icon {
+    color: #cbd5e1 !important;
+    font-size: 17px;
+}
+
+.flexi-main-navbar .city-combobox {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.flexi-main-navbar .city-combobox input {
+    color: #ffffff !important;
+    background: transparent !important;
+}
+
+.flexi-main-navbar .city-dropdown-btn {
+    color: #ffffff !important;
+    background: transparent !important;
+}
+
+.flexi-main-navbar .detect-location-btn {
+    border-radius: 8px;
+}
+
+/* =========================================
+   PREMIUM PROFILE ICON
+========================================= */
+
+.flexi-profile-menu {
+    margin-left: 18px !important;
+    padding-left: 18px;
+    border-left: 1px solid rgba(255, 255, 255, 0.20);
+}
+
+.flexi-profile-btn {
+    width: 46px !important;
+    height: 46px !important;
+    border: 2px solid rgba(255, 255, 255, 0.9) !important;
+    border-radius: 50% !important;
+    background: linear-gradient(145deg, #ff8295 0%, #f04462 48%, #c91f43 100%) !important;
+    color: #ffffff !important;
+    box-shadow:
+        0 4px 13px rgba(232, 63, 91, 0.32),
+        inset 0 1px 3px rgba(255, 255, 255, 0.35);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.flexi-profile-btn:hover {
+    transform: translateY(-2px) scale(1.05);
+    box-shadow:
+        0 7px 18px rgba(232, 63, 91, 0.42),
+        inset 0 1px 3px rgba(255, 255, 255, 0.35);
+}
+
+.flexi-profile-initial {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+.flexi-profile-btn:focus-visible {
+    outline: 3px solid #ff9aaa;
+    outline-offset: 4px;
+}
+
+/* =========================================
+   LOCATION - MATCH SEARCH BAR
+========================================= */
+
+.flexi-main-navbar .flexi-location-form {
+    background: #f7f9fc !important;
+    border: 1px solid #dce3ed !important;
+    border-radius: 13px !important;
+    box-shadow:
+        0 3px 8px rgba(15, 23, 42, 0.04),
+        0 8px 22px rgba(15, 23, 42, 0.07) !important;
+}
+
+.flexi-main-navbar .flexi-location-form:hover {
+    border-color: #ffb2bd !important;
+}
+
+.flexi-main-navbar .flexi-location-form:focus-within {
+    border-color: #ff4d67 !important;
+    box-shadow: 0 0 0 3px rgba(255, 77, 103, 0.12) !important;
+}
+
+.flexi-main-navbar .flexi-location-form .location-icon {
+    color: #8994a5 !important;
+}
+
+.flexi-main-navbar .city-combobox input {
+    color: #172033 !important;
+}
+
+.flexi-main-navbar .city-combobox input::placeholder {
+    color: #8b96a7 !important;
+}
+
+.flexi-main-navbar .city-dropdown-btn {
+    color: #667085 !important;
+}
+
+/* Remove divider before profile */
+.flexi-profile-menu {
+    border-left: none !important;
+    padding-left: 0 !important;
+    margin-left: 18px !important;
+}
+/* Remove white background from location section */
+.flexi-main-navbar .flexi-location-form {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Secondary navbar: navigation left, theme right */
+.flexi-subnav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.flexi-subnav-menu {
+    flex: 1;
+    min-width: 0;
+}
+
+.flexi-subnav-links {
+    justify-content: flex-start !important;
+    width: 100%;
+}
+
+.theme-toggle-item {
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+.theme-toggle-btn {
+    min-width: 42px;
+    min-height: 42px;
+}
+/* Secondary navbar alignment */
+.flexi-subnav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.flexi-subnav-menu {
+    flex: 1;
+    min-width: 0;
+}
+
+.flexi-subnav-links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start !important;
+    width: 100%;
+    margin: 0 !important;
+}
+
+.theme-toggle-item {
+    margin-left: auto;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+}
+
+.theme-toggle-btn {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Premium profile button */
+.flexi-profile-btn {
+    background: linear-gradient(145deg, #e8edf5, #cbd5e1) !important;
+    color: #26364d !important;
+    border: 2px solid #b8c5d6 !important;
+    box-shadow: 0 3px 10px rgba(30, 50, 80, 0.12) !important;
+    transition: all 0.25s ease;
+}
+
+.flexi-profile-btn:hover {
+    background: linear-gradient(145deg, #dbe5f1, #b9c9dc) !important;
+    color: #172b49 !important;
+    border-color: #9aacc4 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(30, 50, 80, 0.2) !important;
+}
+
+.flexi-profile-initial {
+    color: #26364d !important;
+    text-shadow: none !important;
+}
+
+/* Dark theme */
+html[data-theme="dark"] .flexi-profile-btn {
+    background: linear-gradient(145deg, #293b55, #1b2940) !important;
+    color: #f1f5f9 !important;
+    border-color: #526781 !important;
+}
+
+html[data-theme="dark"] .flexi-profile-initial {
+    color: #f1f5f9 !important;
+}
+/* Movie detail hero title visibility */
+.movie-hero-title {
+    color: #f8fafc !important;
+    font-weight: 800;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+
+/* =================================
+   MOVIE LIST - TEXT VISIBILITY
+================================= */
+
+/* Page heading */
+html[data-theme="dark"] .movie-list-page h1,
+html[data-theme="dark"] .movie-list-page h2 {
+    color: #f8fafc !important;
+}
+
+/* Movie card body */
+.movie-card-body {
+    background: #ffffff !important;
+    color: #263449 !important;
+}
+
+/* Movie title */
+.movie-card-body .movie-title {
+    color: #172640 !important;
+    font-weight: 800;
+}
+
+/* Movie information */
+.movie-card-body .movie-info {
+    color: #526176 !important;
+}
+
+/* Dark theme card text */
+html[data-theme="dark"] .movie-card-body {
+    background: #ffffff !important;
+    color: #263449 !important;
+}
+
+html[data-theme="dark"] .movie-card-body .movie-title {
+    color: #172640 !important;
+}
+
+html[data-theme="dark"] .movie-card-body .movie-info {
+    color: #526176 !important;
+}
+/* Movie listing heading */
+.container.py-5 > .mb-5 > h1.fw-bold {
+    color: #f8fafc !important;
+}
+
+/* Movie card background and text */
+.movie-card-body {
+    background: #ffffff !important;
+    color: #263449 !important;
+}
+
+.movie-card-body h5.movie-title {
+    color: #172640 !important;
+    font-weight: 800 !important;
+}
+
+.movie-card-body p.movie-info {
+    color: #526176 !important;
+    font-weight: 500;
+}
+
+/* Keep card text readable in dark theme */
+html[data-theme="dark"] .movie-card-body h5.movie-title {
+    color: #172640 !important;
+}
+
+html[data-theme="dark"] .movie-card-body p.movie-info {
+    color: #526176 !important;
+}
+/* ==========================================
+   FLEXITICKET NAVBAR FINAL ALIGNMENT
+========================================== */
+
+/* Bring profile and theme buttons closer */
+.flexi-main-navbar .flexi-navbar-right {
+    gap: 10px !important;
+}
+
+/* Remove extra spacing before profile */
+.flexi-main-navbar .flexi-profile-menu {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    border-left: none !important;
+}
+
+/* Keep theme button close to profile */
+.flexi-main-navbar .theme-toggle-item {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    flex-shrink: 0;
+}
+
+/* Centre secondary navigation links */
+.flexi-subnav-inner {
+    position: relative;
+    justify-content: center !important;
+}
+
+.flexi-subnav-menu {
+    display: flex;
+    justify-content: center !important;
+    flex: 1 1 auto;
+}
+
+.flexi-subnav-links {
+    display: flex;
+    justify-content: center !important;
+    align-items: center;
+    width: 100%;
+    gap: 16px !important;
+    margin: 0 !important;
+}
+
+/* Keep navigation links evenly aligned */
+.flexi-subnav-links li {
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   PREMIUM PROFILE LOGO SIZE
+========================================== */
+
+.flexi-profile-btn {
+    width: 54px !important;
+    height: 54px !important;
+    min-width: 54px !important;
+    min-height: 54px !important;
+    border-width: 2px !important;
+    border-radius: 50% !important;
+}
+
+.flexi-profile-initial {
+    font-size: 25px !important;
+    font-weight: 800 !important;
+    line-height: 1 !important;
+}
+
+/* Smooth hover effect */
+.flexi-profile-btn:hover {
+    transform: translateY(-2px) scale(1.04);
+}
+
+/* Smaller size on mobile */
+@media (max-width: 600px) {
+    .flexi-profile-btn {
+        width: 46px !important;
+        height: 46px !important;
+        min-width: 46px !important;
+        min-height: 46px !important;
+    }
+
+    .flexi-profile-initial {
+        font-size: 22px !important;
+    }
+}
+/* FINAL THEME BUTTON POSITION AND CIRCLE SHAPE */
+.flexi-main-navbar .flexi-navbar-right {
+    display: flex;
+    align-items: center;
+}
+
+.flexi-main-navbar .theme-toggle-item {
+    margin-left: 12px !important;
+    padding: 0 !important;
+    flex: 0 0 auto;
+}
+
+.flexi-main-navbar .theme-toggle-btn {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    min-height: 46px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    aspect-ratio: 1 / 1;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 21px;
+    line-height: 1;
+}
+
+
+/* =========================================
+   PROFILE HOVER LABEL + RIGHT THEME BUTTON
+========================================= */
+
+/* Profile button and hover label */
+.flexi-profile-menu {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.flexi-profile-menu::after {
+    content: "Profile";
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translate(-5px, -50%);
+    padding: 6px 12px;
+    background: #19243a;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 7px;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 1000;
+}
+
+.flexi-profile-menu:hover::after,
+.flexi-profile-menu:focus-within::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(0, -50%);
+}
+
+/* Keep profile dropdown above other navbar elements */
+.flexi-profile-dropdown {
+    z-index: 1100;
+}
+
+/* Theme button at the extreme right */
+.flexi-main-navbar .flexi-navbar-right {
+    margin-left: auto;
+    justify-content: flex-end;
+}
+
+.flexi-main-navbar .theme-toggle-item {
+    margin-left: 18px !important;
+    margin-right: 0 !important;
+    padding: 0 !important;
+    flex-shrink: 0;
+}
+
+.flexi-main-navbar .theme-toggle-btn {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    min-height: 46px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Mobile adjustments */
+@media (max-width: 600px) {
+    .flexi-profile-menu::after {
+        display: none;
+    }
+
+    .flexi-main-navbar .theme-toggle-item {
+        margin-left: 8px !important;
+    }
+
+    .flexi-main-navbar .theme-toggle-btn {
+        width: 42px !important;
+        height: 42px !important;
+        min-width: 42px !important;
+        min-height: 42px !important;
+    }
+}
+
+/* ==========================================
+   PROFILE DROPDOWN - THEME CONTROL
+========================================== */
+
+.profile-theme-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 12px 16px;
+}
+
+.profile-theme-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.profile-theme-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-color, #202536);
+}
+
+.profile-theme-text small {
+    font-size: 11px;
+    color: #888;
+}
+
+.profile-theme-toggle {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(128, 128, 128, 0.25);
+    background: transparent;
+    cursor: pointer;
+    font-size: 18px;
+    transition: 0.2s ease;
+}
+
+.profile-theme-toggle:hover {
+    background: rgba(232, 63, 91, 0.12);
+    border-color: #e83f5b;
+    transform: rotate(15deg);
+}
+
+/* ==========================================
+   SECONDARY NAVBAR - TAB SPACING
+========================================== */
+
+.flexi-subnav-inner {
+    justify-content: center !important;
+}
+
+.flexi-subnav-menu {
+    flex: 1 1 auto;
+    justify-content: center !important;
+}
+
+.flexi-subnav-links {
+    display: flex;
+    justify-content: center !important;
+    align-items: center;
+    gap: 28px !important;
+    width: 100%;
+    margin: 0 !important;
+}
+
+.flexi-subnav-links li {
+    flex-shrink: 0;
+}
+
+.flexi-subnav-links li a {
+    padding: 12px 16px;
+    white-space: nowrap;
+}
+
+/* Responsive spacing */
+@media (max-width: 768px) {
+    .flexi-subnav-links {
+        gap: 8px !important;
+    }
+
+    .flexi-subnav-links li a {
+        padding: 10px 12px;
+    }
+}
+/* ==========================================
+   FLEXITICKET - MAIN NAVBAR FINAL LAYOUT
+========================================== */
+
+.flexi-main-navbar-inner {
+    display: grid !important;
+    grid-template-columns: 220px minmax(280px, 1fr) auto;
+    align-items: center;
+    column-gap: 32px;
+    width: 100%;
+}
+
+/* Brand */
+.flexi-main-navbar .flexi-brand {
+    grid-column: 1;
+    min-width: 0;
+}
+
+/* Center search bar */
+.flexi-main-navbar .flexi-search-form {
+    grid-column: 2;
+    width: 100%;
+    min-width: 0;
+    max-width: 680px;
+    justify-self: center;
+    margin: 0 auto;
+}
+
+/* Location and profile */
+.flexi-main-navbar .flexi-navbar-right {
+    grid-column: 3;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 28px !important;
+    margin-left: 0;
+    white-space: nowrap;
+}
+
+/* Location selector */
+.flexi-main-navbar .flexi-location-form {
+    flex-shrink: 0;
+    margin: 0;
+}
+
+/* Profile */
+.flexi-main-navbar .flexi-profile-menu {
+    flex-shrink: 0;
+    margin-left: 8px;
+}
+
+/* Single theme toggle inside dropdown */
+.profile-theme-row {
+    display: flex;
+    justify-content: center;
+    padding: 8px 12px;
+}
+
+.profile-theme-text {
+    display: none !important;
+}
+
+.profile-theme-toggle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: transparent;
+    border: 1px solid rgba(128, 128, 128, 0.3);
+    cursor: pointer;
+    font-size: 19px;
+}
+
+/* Responsive navbar */
+@media (max-width: 1199px) {
+    .flexi-main-navbar-inner {
+        display: flex !important;
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .flexi-main-navbar .flexi-search-form {
+        order: 3;
+        flex: 1 0 100%;
+        max-width: 100%;
+    }
+
+    .flexi-main-navbar .flexi-navbar-right {
+        margin-left: auto;
+        gap: 18px !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .flexi-main-navbar .flexi-navbar-right {
+        gap: 12px !important;
+    }
+
+    .flexi-main-navbar .flexi-search-form {
+        min-width: 100%;
+    }
+}
+/* ==========================================
+   FIX MAIN NAVBAR PROFILE ALIGNMENT
+========================================== */
+
+@media (min-width: 1200px) {
+
+    .flexi-main-navbar-inner {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 24px !important;
+    }
+
+    .flexi-main-navbar .flexi-brand {
+        flex: 0 0 190px;
+        min-width: 190px;
+    }
+
+    .flexi-main-navbar .flexi-search-form {
+        flex: 1 1 auto !important;
+        min-width: 200px !important;
+        max-width: 600px !important;
+        margin: 0 auto !important;
+    }
+
+    .flexi-main-navbar .flexi-navbar-right {
+        display: flex !important;
+        flex: 0 0 auto !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: flex-end !important;
+        gap: 24px !important;
+        margin: 0 !important;
+    }
+
+    .flexi-main-navbar .flexi-profile-menu {
+        display: flex !important;
+        flex: 0 0 auto !important;
+        align-items: center !important;
+        margin: 0 !important;
+    }
+
+    .flexi-main-navbar .flexi-profile-btn {
+        flex-shrink: 0 !important;
+    }
+}
+/* THEME SWITCH AND BUTTON */
+
+.profile-theme-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 10px 14px;
+}
+
+.theme-switch {
+    position: relative;
+    display: inline-block;
+    width: 46px;
+    height: 25px;
+    flex-shrink: 0;
+}
+
+.theme-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.theme-switch-slider {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    background: #aeb6c2;
+    border-radius: 25px;
+    transition: 0.25s ease;
+}
+
+.theme-switch-slider::before {
+    content: "";
+    position: absolute;
+    width: 19px;
+    height: 19px;
+    left: 3px;
+    top: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.25s ease;
+}
+
+.theme-switch input:checked + .theme-switch-slider {
+    background: #e83f5b;
+}
+
+.theme-switch input:checked + .theme-switch-slider::before {
+    transform: translateX(21px);
+}
+
+.theme-switch input:focus-visible + .theme-switch-slider {
+    outline: 3px solid rgba(232, 63, 91, 0.3);
+}
+
+/* Profile dropdown theme row */
+.profile-theme-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 20px;
+    padding: 10px 0;
+}
+
+.profile-theme-title {
+    display: block;
+    text-align: left;
+    margin-right: auto;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.theme-switch {
+    flex-shrink: 0;
+    margin-left: auto;
+}
+/* Profile dropdown logout visibility */
+html[data-theme="dark"] .flexi-profile-logout {
+    color: #ffffff !important;
+    background: transparent !important;
+}
+
+html[data-theme="dark"] .flexi-profile-logout:hover {
+    color: #ff4d67 !important;
+    background: rgba(255, 77, 103, 0.12) !important;
+}
+
+html[data-theme="light"] .flexi-profile-logout {
+    color: #222222 !important;
+}
+/* Disable logout hover effect */
+.flexi-profile-logout:hover,
+.flexi-profile-logout:focus,
+.flexi-profile-logout:active {
+    color: inherit !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+html[data-theme="dark"] .flexi-profile-logout,
+html[data-theme="dark"] .flexi-profile-logout:hover {
+    color: #ffffff !important;
+}
+/* Fix Logout visibility and disable hover colour */
+html[data-theme="dark"] .flexi-profile-dropdown .flexi-profile-logout,
+html[data-theme="dark"] .flexi-profile-dropdown .flexi-profile-logout:hover,
+html[data-theme="dark"] .flexi-profile-dropdown .flexi-profile-logout:focus,
+html[data-theme="dark"] .flexi-profile-dropdown .flexi-profile-logout:active {
+    color: #ffffff !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+}
+/* Logout text in dark mode */
+html[data-theme="dark"] .flexi-profile-dropdown .flexi-profile-logout,
+html[data-theme="dark"] .flexi-profile-dropdown .flexi-profile-logout:hover,
+html[data-theme="dark"] .flexi-profile-dropdown .flexi-profile-logout:focus,
+html[data-theme="dark"] .flexi-profile-dropdown .flexi-profile-logout:active {
+    color: #ff4d67 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+}
+/* Logout text - both themes */
+.flexi-profile-dropdown .flexi-profile-logout,
+.flexi-profile-dropdown .flexi-profile-logout:hover,
+.flexi-profile-dropdown .flexi-profile-logout:focus,
+.flexi-profile-dropdown .flexi-profile-logout:active {
+    color: #ff4d67 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+}
+/* Logout: permanently red, no hover effect */
+.flexi-profile-dropdown .flexi-profile-logout,
+.flexi-profile-dropdown .flexi-profile-logout:hover,
+.flexi-profile-dropdown .flexi-profile-logout:focus,
+.flexi-profile-dropdown .flexi-profile-logout:active {
+    color: #ff4d67 !important;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+    text-decoration: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transition: none !important;
+}
+/* Logout text - always red in light mode */
+html[data-theme="light"] .flexi-profile-dropdown .flexi-profile-logout,
+html[data-theme="light"] .flexi-profile-dropdown .flexi-profile-logout:hover {
+    color: #ff4d67 !important;
+}
+/* ==========================================
+   SECONDARY NAVBAR - DARK MODE FIX
+========================================== */
+
+html[data-theme="dark"] .flexi-sub-navbar {
+    background: #151e2e !important;
+    border-bottom: 1px solid #344155 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+}
+
+html[data-theme="dark"] .flexi-subnav-links li > a {
+    color: #e2e8f0 !important;
+    background: transparent !important;
+}
+
+html[data-theme="dark"] .flexi-subnav-links li > a:hover {
+    color: #ff4d67 !important;
+    background: rgba(255, 77, 103, 0.12) !important;
+}
+
+html[data-theme="dark"] .flexi-subnav-links li > a.active {
+    color: #ffffff !important;
+    background: #e83f5b !important;
+}
+
+html[data-theme="dark"] .flexi-subnav-links li > a.active::after {
+    background: #ff4d67 !important;
+}

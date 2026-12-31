@@ -1,0 +1,5 @@
+$files = "apps\resale\models.py", "apps\resale\views.py", "apps\resale\urls.py",
+  "apps\bookings\models.py", "apps\payments\models.py", "apps\payments\services.py",
+  "apps\payments\views.py", "templates\resale\marketplace.html",
+  "templates\bookings\my_bookings.html", "templates\checkout.html"
+$files | ForEach-Object { "===== $_ ====="; Get-Content $_ -Encoding UTF8 } | Set-Content resale_context.txt -Encoding UTF8

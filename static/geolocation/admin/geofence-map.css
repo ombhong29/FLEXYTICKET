@@ -1,0 +1,26 @@
+
+/* ==========================================
+   FLEXITICKET CITY GEOFENCING MAP
+========================================== */
+
+#geofence-map {
+    width: 100%;
+    height: 550px;
+    min-height: 400px;
+    margin-top: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f1f5f9;
+    z-index: 1;
+}
+
+#geofence-map .leaflet-container {
+    font-family: Arial, sans-serif;
+}
+
+.geofence-map-help {
+    margin: 10px 0;
+    color: #64748b;
+    font-size: 13px;
+}

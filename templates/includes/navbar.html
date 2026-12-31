@@ -1,0 +1,240 @@
+{% load static %}
+
+<!-- MAIN NAVBAR -->
+<nav class="flexi-main-navbar">
+    <div class="container flexi-main-navbar-inner">
+
+        <!-- BRAND -->
+        <a class="navbar-brand flexi-brand" href="/">
+            <span class="brand-name">Flexi Ticket</span>
+            <small class="brand-tagline">YOUR ENTERTAINMENT HUB</small>
+        </a>
+
+        <!-- SEARCH BAR -->
+        <form class="flexi-search-form" method="GET" action="{% url 'discover' %}">
+            <span class="search-icon">⌕</span>
+            <input
+                type="search"
+                name="q"
+                placeholder="Search for Movies, Events and more..."
+                value="{{ request.GET.q|default:'' }}"
+            >
+            <button type="submit">Search</button>
+        </form>
+
+        <!-- RIGHT SIDE -->
+        <div class="flexi-navbar-right">
+
+            
+            <!-- LOCATION COMBOBOX -->
+            <!-- SEARCHABLE CITY COMBOBOX -->
+            <form method="GET" action="{% url 'set-city' %}"
+            class="flexi-location-form" id="cityForm">
+
+                <span class="location-icon">⌖</span>
+
+                <div class="city-combobox" id="cityCombobox">
+
+                    <input
+                        type="text"
+                        name="city"
+                        id="cityInput"
+                        placeholder="Select city"
+                        value="{{ request.session.selected_city|default:'' }}"
+                        autocomplete="off"
+                        aria-label="Search or select city"
+                        aria-controls="cityDropdown"
+                    >
+
+                    <button
+                        type="button"
+                        class="city-dropdown-btn"
+                        id="cityDropdownBtn"
+                        aria-label="Show cities"
+                    >
+                        <span>▾</span>
+                    </button>
+
+                    <div class="city-dropdown" id="cityDropdown">
+
+                        <div class="city-search-heading">
+                            Select your city
+                        </div>
+
+                        <div class="city-option">Nagpur</div>
+                        <div class="city-option">Mumbai</div>
+                        <div class="city-option">Pune</div>
+                        <div class="city-option">Nashik</div>
+                        <div class="city-option">Delhi</div>
+                        <div class="city-option">Bengaluru</div>
+                        <div class="city-option">Hyderabad</div>
+                        <div class="city-option">Chennai</div>
+                        <div class="city-option">Kolkata</div>
+                        <div class="city-option">Ahmedabad</div>
+                        <div class="city-option">Jaipur</div>
+                        <div class="city-option">Indore</div>
+                        <div class="city-option">Bhopal</div>
+                        <div class="city-option">Surat</div>
+                        <div class="city-option">Lucknow</div>
+                        <div class="city-option">Chandigarh</div>
+
+                        <div class="city-no-result">
+                            No city found
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- <button type="submit" class="city-set-btn">Set</button> -->
+
+                <button
+                    type="button"
+                    class="detect-location-btn"
+                    id="detectLocationBtn"
+                    title="Automatically detect your location"
+                >
+                    <span>◎</span>
+                    Detect
+                </button>
+
+            </form>
+            <div
+                id="locationStatus"
+                class="location-status"
+                role="status"
+                aria-live="polite"
+            ></div>
+        </div> <!-- End location section -->
+
+
+            
+            <!-- AUTHENTICATION -->
+            {% if request.user.is_authenticated %}
+
+                <div class="flexi-profile-menu">
+
+                    <button
+                        type="button"
+                        class="flexi-profile-btn"
+                        id="profileDropdownBtn"
+                        aria-label="Open profile menu"
+                        aria-expanded="false"
+                    >
+                        <span class="flexi-profile-initial">
+                            {{ request.user.username|first|upper }}
+                        </span>
+                    </button>
+
+                    <div class="flexi-profile-dropdown" id="profileDropdown">
+
+                        <div class="flexi-profile-info">
+                            <span class="flexi-profile-label">SIGNED IN AS</span>
+                            <strong>{{ request.user.username }}</strong>
+                        </div>
+
+                        <div class="flexi-profile-divider"></div>
+
+                        <!-- THEME TOGGLE -->
+                        <div class="profile-theme-row">
+                            <span class="profile-theme-title" id="themeModeLabel">Light Mode</span>
+
+                            <label class="theme-switch" title="Toggle website theme">
+                                <input
+                                    type="checkbox"
+                                    id="themeModeSwitch"
+                                    aria-label="Toggle dark theme"
+                                >
+                                <span class="theme-switch-slider"></span>
+                            </label>
+                        </div>
+                        <div class="flexi-profile-divider"></div>
+
+                        <form method="POST" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="flexi-profile-logout">
+                                Logout
+                            </button>
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <a href="{% url 'login' %}" class="flexi-login-btn">
+                    Login
+                </a>
+
+            {% endif %}
+
+            
+        </div>
+
+    </div>
+</nav>
+
+
+
+<!-- SECONDARY NAVBAR -->
+<nav class="flexi-sub-navbar">
+    <div class="container flexi-subnav-inner">
+
+        <button
+            class="flexi-subnav-toggle"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#flexiSubNav"
+            aria-controls="flexiSubNav"
+            aria-expanded="false"
+        >
+            Menu
+        </button>
+
+        <div class="flexi-subnav-menu" id="flexiSubNav">
+            <ul class="flexi-subnav-links">
+
+                <li>
+                    <a href="{% url 'discover' %}"
+                       class="{% if request.resolver_match.url_name == 'discover' %}active{% endif %}">
+                        Discover
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{% url 'movie-list' %}"
+                       class="{% if request.resolver_match.url_name == 'movie-list' or request.resolver_match.url_name == 'movie-detail' or request.resolver_match.url_name == 'movie-showtimes' %}active{% endif %}">
+                        Movies
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{% url 'event-list' %}"
+                       class="{% if request.resolver_match.url_name == 'event-list' or request.resolver_match.url_name == 'event-detail' or request.resolver_match.url_name == 'event-ticket-selection' %}active{% endif %}">
+                        Events
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{% url 'resale-marketplace' %}"
+                       class="{% if request.resolver_match.url_name == 'resale-marketplace' or request.resolver_match.url_name == 'create-resale-listing' or request.resolver_match.url_name == 'cancel-resale-listing' or request.resolver_match.url_name == 'resale-create-order' or request.resolver_match.url_name == 'resale-verify-payment' or request.resolver_match.url_name == 'resale-buy' or request.resolver_match.url_name == 'update-resale-price' %}active{% endif %}">
+                        Resale Tickets
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{% url 'my-bookings' %}"
+                       class="flexi-subnav-link {% if request.resolver_match.url_name == 'my-bookings' or request.resolver_match.url_name == 'reschedule-page' or request.resolver_match.url_name == 'reschedule-seats' %}active{% endif %}">
+                        My Bookings
+                    </a>
+                </li>
+
+            </ul>
+        </div>
+
+        
+
+    </div>
+</nav>
+
+

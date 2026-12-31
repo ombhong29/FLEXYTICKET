@@ -1,0 +1,26 @@
+```django
+{% extends "admin/change_form.html" %}
+{% load static %}
+
+{% block after_field_sets %}
+
+    {{ block.super }}
+
+    <fieldset class="module aligned">
+        <h2>City Geofencing Map</h2>
+
+        <div class="form-row">
+            <div>
+                <label>Draw your city boundary</label>
+
+                <p class="help">
+                    Draw your city boundary using the polygon tool.
+                    You can edit or delete it before saving.
+                </p>
+
+                <div id="geofence-map"></div>
+            </div>
+        </div>
+    </fieldset>
+
+{% endblock %}

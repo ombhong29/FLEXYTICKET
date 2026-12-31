@@ -1,0 +1,149 @@
+
+{% extends "base.html" %}
+
+{% block title %}Review {{ movie.title }} | FlexiTicket{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+
+            <p class="section-label">SHARE YOUR EXPERIENCE</p>
+
+            <h1 class="fw-bold">Rate this movie</h1>
+
+            <div class="review-summary my-4">
+                <h4 class="fw-bold">{{ movie.title }}</h4>
+                <p class="review-count mb-0">
+                    Your review will be visible after approval.
+                </p>
+            </div>
+
+            <div class="review-summary">
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            Your Rating
+                        </label>
+
+                        {{ form.rating }}
+
+                        <div id="star-rating"
+                             class="d-flex gap-2 my-2">
+
+                            {% for value in "12345" %}
+                                <button
+                                    type="button"
+                                    class="rating-star btn btn-link p-0"
+                                    data-value="{{ forloop.counter }}"
+                                    aria-label="Rate {{ forloop.counter }} out of 5"
+                                >&#9733;</button>
+                            {% endfor %}
+
+                        </div>
+
+                        <small id="rating-label" class="text-muted">
+                            Select your rating
+                        </small>
+
+                        {{ form.rating.errors }}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            Your Review
+                        </label>
+
+                        {{ form.comment }}
+
+                        {{ form.comment.errors }}
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-flexi w-100">
+                        Submit Review
+                    </button>
+
+                    <a href="{% url 'movie-detail' movie.id %}"
+                       class="btn btn-outline-secondary w-100 mt-2">
+                        Cancel
+                    </a>
+
+                </form>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<style>
+    #id_rating {
+        display: none;
+    }
+
+    .rating-star {
+        font-size: 2.3rem;
+        color: #a0a0a0;
+        text-decoration: none;
+        line-height: 1;
+    }
+
+    .rating-star.active {
+        color: #ffc107;
+    }
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const ratingField = document.getElementById("id_rating");
+    const stars = document.querySelectorAll(".rating-star");
+    const ratingLabel = document.getElementById("rating-label");
+
+    const labels = [
+        "Not rated",
+        "Poor",
+        "Fair",
+        "Good",
+        "Very Good",
+        "Excellent"
+    ];
+
+    function updateStars(value) {
+
+        stars.forEach(function (star) {
+            star.classList.toggle(
+                "active",
+                Number(star.dataset.value) <= value
+            );
+        });
+
+        ratingLabel.textContent =
+            labels[value] || "Select your rating";
+    }
+
+    stars.forEach(function (star) {
+
+        star.addEventListener("click", function () {
+
+            const value = Number(star.dataset.value);
+
+            ratingField.value = value;
+
+            updateStars(value);
+        });
+
+    });
+
+    updateStars(Number(ratingField.value || 0));
+
+});
+</script>
+
+{% endblock %}

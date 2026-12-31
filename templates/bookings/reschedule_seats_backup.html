@@ -1,0 +1,779 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Choose Replacement Seats | FlexiTicket{% endblock %}
+
+{% block content %}
+<div class="ft-seat-page">
+
+    <!-- RESCHEDULE HEADER -->
+    <section class="ft-seat-header">
+        <div class="container">
+            <div class="ft-brand-row">
+                <div>
+                    <span class="ft-eyebrow">FLEXITICKET RESCHEDULING</span>
+                    <h1>Choose your new seats<span>.</span></h1>
+                    <p>Select replacement seats for your booking.</p>
+                </div>
+            </div>
+
+            <!-- NEW SHOW INFORMATION -->
+            <div class="ft-movie-strip">
+                <div class="ft-movie-icon">FT</div>
+
+                <div class="ft-movie-info">
+                    <h3>
+                        {% if new_show.movie %}
+                            {{ new_show.movie.title }}
+                        {% else %}
+                            {{ new_show.event.title }}
+                        {% endif %}
+                    </h3>
+
+                    <p>
+                        {{ new_show.screen.venue.name }} ·
+                        {{ new_show.screen.venue.city }} ·
+                        {{ new_show.screen.name }}
+                    </p>
+                </div>
+
+                <div class="ft-show-details">
+                    <span>{{ new_show.format }}</span>
+                    <span>{{ new_show.start_time|date:"d M Y" }}</span>
+                    <span>{{ new_show.start_time|date:"h:i A" }}</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEAT SELECTION -->
+    <section class="container ft-seat-content">
+
+        <div class="ft-section-heading">
+            <span class="ft-eyebrow">YOUR VIEW, YOUR CHOICE</span>
+            <h2>Select your seats</h2>
+            <p>
+                Select exactly {{ required_seats }} replacement seat(s).
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- SEAT MAP -->
+            <div class="col-lg-8">
+                <div class="ft-seat-map-card">
+
+                    <!-- CATEGORY PRICE CARDS -->
+                    <div id="categoryStrip"
+                         class="ft-category-strip">
+                    </div>
+
+                    <!-- SEAT LAYOUT -->
+                    <div id="layout"
+                         class="seat-layout ft-seat-layout">
+                        Loading your seats...
+                    </div>
+
+                    <!-- SCREEN BELOW ALL CATEGORIES -->
+                    <div class="ft-screen-area">
+                        <div class="ft-screen-glow"></div>
+                        <div class="ft-screen-shape"></div>
+                        <span>THE SCREEN</span>
+                    </div>
+
+                    <!-- SEAT LEGEND -->
+                    <div class="ft-seat-legend">
+
+                        <div>
+                            <span class="ft-legend-box available"></span>
+                            Available
+                        </div>
+
+                        <div>
+                            <span class="ft-legend-box selected"></span>
+                            Selected
+                        </div>
+
+                        <div>
+                            <span class="ft-legend-box unavailable"></span>
+                            Booked
+                        </div>
+
+                        <div>
+                            <span class="ft-legend-box held"></span>
+                            Held
+                        </div>
+
+                    </div>
+
+                    <p class="ft-seat-hint">
+                        Select exactly {{ required_seats }} replacement seats.
+                    </p>
+
+                </div>
+            </div>
+
+            <!-- BOOKING SUMMARY -->
+            <div class="col-lg-4">
+                <aside class="ft-booking-card">
+
+                    <span class="ft-eyebrow">YOUR EXPERIENCE</span>
+                    <h3>Reschedule summary</h3>
+
+                    <div class="ft-summary-movie">
+                        {% if new_show.movie %}
+                            {{ new_show.movie.title }}
+                        {% else %}
+                            {{ new_show.event.title }}
+                        {% endif %}
+                    </div>
+
+                    <div class="ft-summary-location">
+                        {{ new_show.screen.venue.name }},
+                        {{ new_show.screen.venue.city }}
+                    </div>
+
+                    <div class="ft-summary-divider"></div>
+
+                    <div class="ft-selected-heading">
+                        <strong>Replacement seats</strong>
+                        <span>REQUIRED {{ required_seats }}</span>
+                    </div>
+
+                    <!-- SELECTED SEATS -->
+                    <div id="selected-seats">
+                        <p class="ft-empty-selection">
+                            No seats selected.
+                        </p>
+                    </div>
+
+                    <div class="ft-summary-divider"></div>
+
+                    <!-- TOTAL -->
+                    <div class="ft-total-row">
+                        <span>Total amount</span>
+                        <strong id="total">₹0.00</strong>
+                    </div>
+
+                    <!-- CONFIRM RESCHEDULE -->
+                    <button id="continue-btn"
+                            class="ft-continue-button"
+                            disabled>
+                        Confirm Reschedule
+                        <span>→</span>
+                    </button>
+
+                    <p id="notice" class="ft-notice"></p>
+
+                    <p class="ft-secure-note">
+                        Your replacement seats are subject to availability.
+                    </p>
+
+                </aside>
+            </div>
+
+        </div>
+
+        <!-- BACK TO SHOWTIMES -->
+        <a href="{% url 'reschedule-page' booking.id %}"
+           class="btn btn-outline-secondary mt-4">
+            Back to Showtimes
+        </a>
+
+    </section>
+</div>
+{% endblock %}
+
+
+{% block extra_css %}
+<style>
+
+/* =========================================
+   RESCHEDULE PAGE - SEAT BOOKING DESIGN
+========================================= */
+
+.ft-seat-page {
+    min-height: 100vh;
+    background: #0b1020;
+    color: #fff;
+    padding-bottom: 60px;
+}
+
+/* HEADER */
+
+.ft-seat-header {
+    background: linear-gradient(135deg, #141c30, #19243a);
+    padding: 45px 0 35px;
+    border-bottom: 1px solid rgba(255,255,255,.07);
+}
+
+.ft-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 30px;
+}
+
+.ft-eyebrow {
+    display: block;
+    color: #ff4d67;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.ft-brand-row h1 {
+    color: #fff;
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 800;
+    margin: 0 0 8px;
+}
+
+.ft-brand-row h1 span {
+    color: #ff4d67;
+}
+
+.ft-brand-row p {
+    color: #aab5ca;
+    margin: 0;
+}
+
+/* SHOW INFORMATION */
+
+.ft-movie-strip {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    background: rgba(255,255,255,.055);
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 15px;
+    padding: 18px 22px;
+}
+
+.ft-movie-icon {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ff4d67;
+    border-radius: 12px;
+    font-size: 19px;
+    font-weight: 900;
+    color: white;
+}
+
+.ft-movie-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.ft-movie-info h3 {
+    color: #fff;
+    font-size: 19px;
+    font-weight: 750;
+    margin: 0 0 5px;
+}
+
+.ft-movie-info p {
+    color: #aab5ca;
+    font-size: 13px;
+    margin: 0;
+}
+
+.ft-show-details {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.ft-show-details span {
+    background: rgba(255,255,255,.08);
+    color: #dce4f3;
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+/* MAIN CONTENT */
+
+.ft-seat-content {
+    padding-top: 38px;
+}
+
+.ft-section-heading {
+    margin-bottom: 25px;
+}
+
+.ft-section-heading h2 {
+    color: #fff;
+    font-size: 27px;
+    font-weight: 800;
+    margin: 0 0 7px;
+}
+
+.ft-section-heading p {
+    color: #9eabc1;
+    margin: 0;
+    font-size: 14px;
+}
+
+/* SEAT MAP AND SUMMARY CARDS */
+
+.ft-seat-map-card,
+.ft-booking-card {
+    background: #141c30;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 17px;
+    padding: 24px;
+    height: 100%;
+    box-shadow: 0 15px 35px rgba(0,0,0,.16);
+}
+
+/* CATEGORY PRICE STRIP */
+
+.ft-category-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.ft-category {
+    background: #19243a;
+    border: 1px solid rgba(255,255,255,.08);
+    border-radius: 11px;
+    padding: 13px;
+    min-width: 0;
+}
+
+.ft-category-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ff4d67;
+    margin-right: 6px;
+}
+
+.ft-category strong {
+    display: block;
+    color: #eaf0fb;
+    font-size: 12px;
+    font-weight: 750;
+    margin-bottom: 7px;
+}
+
+.ft-category small {
+    display: block;
+    color: #8f9db5;
+    font-size: 11px;
+    margin-bottom: 5px;
+}
+
+.ft-category b {
+    display: block;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+/* CATEGORY SEAT SECTIONS */
+
+.ft-seat-category {
+    margin-bottom: 30px;
+}
+
+.ft-seat-category-title {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    border-bottom: 1px solid rgba(255,255,255,.09);
+    padding-bottom: 11px;
+    margin-bottom: 16px;
+}
+
+/* SEAT LAYOUT */
+
+.ft-seat-layout {
+    width: 100%;
+    overflow-x: auto;
+    padding: 5px 0 15px;
+}
+
+.ft-seat-layout .seat-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin-bottom: 12px;
+    min-width: max-content;
+}
+
+.ft-seat-layout .row-label {
+    color: #8f9db5;
+    font-size: 12px;
+    font-weight: 800;
+    width: 20px;
+    flex-shrink: 0;
+}
+
+.ft-seat-layout .seat-button {
+    width: 29px;
+    height: 27px;
+    min-width: 29px;
+    border: 1px solid #3a9b79;
+    border-radius: 7px 7px 4px 4px;
+    background: rgba(58,155,121,.12);
+    color: #70d9ae;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 0;
+    cursor: pointer;
+    transition: .18s ease;
+}
+
+.ft-seat-layout .seat-button.available:hover {
+    background: #3a9b79;
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+.ft-seat-layout .seat-button.selected {
+    background: #ff4d67;
+    border-color: #ff4d67;
+    color: #fff;
+    box-shadow: 0 0 12px rgba(255,77,103,.3);
+}
+
+.ft-seat-layout .seat-button.unavailable {
+    background: #394256;
+    border-color: #394256;
+    color: #78849a;
+    cursor: not-allowed;
+    opacity: .7;
+}
+
+.ft-seat-layout .seat-button.held {
+    background: #b88935;
+    border-color: #b88935;
+    color: #fff;
+    cursor: not-allowed;
+}
+
+/* SCREEN */
+
+.ft-screen-area {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 35px auto 30px;
+    width: 85%;
+    max-width: 500px;
+}
+
+.ft-screen-glow {
+    width: 100%;
+    height: 35px;
+    background: rgba(255,77,103,.17);
+    filter: blur(20px);
+    position: absolute;
+    top: -15px;
+}
+
+.ft-screen-shape {
+    width: 100%;
+    height: 9px;
+    background: linear-gradient(90deg, transparent, #ff4d67, transparent);
+    border-radius: 50%;
+    box-shadow: 0 7px 20px rgba(255,77,103,.35);
+}
+
+.ft-screen-area > span {
+    color: #8996ad;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 4px;
+    margin-top: 13px;
+}
+
+/* SEAT LEGEND */
+
+.ft-seat-legend {
+    display: flex;
+    justify-content: center;
+    gap: 23px;
+    flex-wrap: wrap;
+    border-top: 1px solid rgba(255,255,255,.08);
+    padding-top: 20px;
+    margin-top: 15px;
+}
+
+.ft-seat-legend > div {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #aab5ca;
+    font-size: 12px;
+}
+
+.ft-legend-box {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    border-radius: 4px;
+}
+
+.ft-legend-box.available {
+    background: #3a9b79;
+}
+
+.ft-legend-box.selected {
+    background: #ff4d67;
+}
+
+.ft-legend-box.unavailable {
+    background: #394256;
+}
+
+.ft-legend-box.held {
+    background: #b88935;
+}
+
+.ft-seat-hint {
+    color: #8492aa;
+    text-align: center;
+    font-size: 12px;
+    margin: 17px 0 0;
+}
+
+/* BOOKING SUMMARY */
+
+.ft-booking-card {
+    position: sticky;
+    top: 25px;
+    height: fit-content;
+}
+
+.ft-booking-card h3 {
+    color: #fff;
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0 0 20px;
+}
+
+.ft-summary-movie {
+    color: #fff;
+    font-size: 15px;
+    font-weight: 750;
+    margin-bottom: 6px;
+}
+
+.ft-summary-location {
+    color: #9eabc1;
+    font-size: 12px;
+}
+
+.ft-summary-divider {
+    height: 1px;
+    background: rgba(255,255,255,.09);
+    margin: 20px 0;
+}
+
+.ft-selected-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.ft-selected-heading strong {
+    color: #fff;
+    font-size: 13px;
+}
+
+.ft-selected-heading span {
+    color: #ff7588;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .5px;
+}
+
+.ft-empty-selection {
+    color: #8290a8;
+    font-size: 13px;
+    margin: 0;
+}
+
+.selected-seat-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: #dce4f3;
+    font-size: 13px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255,255,255,.05);
+}
+
+.ft-total-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #aab5ca;
+    font-size: 14px;
+}
+
+.ft-total-row strong {
+    color: #fff;
+    font-size: 23px;
+    font-weight: 850;
+}
+
+/* CONFIRM BUTTON */
+
+.ft-continue-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 22px;
+    padding: 14px 17px;
+    border: 0;
+    border-radius: 10px;
+    background: #ff4d67;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    transition: .2s ease;
+}
+
+.ft-continue-button:not(:disabled) {
+    cursor: pointer;
+}
+
+.ft-continue-button:not(:disabled):hover {
+    background: #e83d58;
+    transform: translateY(-2px);
+}
+
+.ft-continue-button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.ft-continue-button span {
+    font-size: 20px;
+}
+
+.ft-notice {
+    color: #ff9aaa;
+    font-size: 12px;
+    margin: 12px 0 0;
+}
+
+.ft-secure-note {
+    color: #78869d;
+    font-size: 11px;
+    text-align: center;
+    margin: 17px 0 0;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 991px) {
+
+    .ft-booking-card {
+        position: static;
+        margin-top: 5px;
+    }
+
+    .ft-category-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 576px) {
+
+    .ft-seat-header {
+        padding: 30px 0 25px;
+    }
+
+    .ft-brand-row h1 {
+        font-size: 28px;
+    }
+
+    .ft-movie-strip {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        padding: 15px;
+    }
+
+    .ft-movie-info {
+        width: calc(100% - 75px);
+        flex: none;
+    }
+
+    .ft-show-details {
+        width: 100%;
+        padding-left: 70px;
+    }
+
+    .ft-seat-content {
+        padding-top: 25px;
+    }
+
+    .ft-seat-map-card,
+    .ft-booking-card {
+        padding: 17px;
+    }
+
+    .ft-category-strip {
+        grid-template-columns: 1fr;
+    }
+
+    .ft-seat-layout .seat-row {
+        gap: 5px;
+    }
+
+    .ft-seat-layout .seat-button {
+        width: 25px;
+        height: 24px;
+        min-width: 25px;
+        font-size: 9px;
+    }
+
+    .ft-seat-legend {
+        gap: 13px;
+    }
+
+}
+
+</style>
+{% endblock %}
+
+
+{% block extra_js %}
+
+<form id="csrf-form" hidden>
+    {% csrf_token %}
+</form>
+
+<script>
+    window.FLEXI_SHOW_ID = {{ show_id }};
+    window.FLEXI_BOOKING_ID = {{ booking.id }};
+    window.FLEXI_REQUIRED_SEATS = {{ required_seats }};
+    window.FLEXI_IS_AUTHENTICATED = true;
+</script>
+
+<script src="{% static 'js/reschedule.js' %}"></script>
+
+{% endblock %}

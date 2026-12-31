@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block title %}Discover | FlexiTicket{% endblock %}
+
+{% block content %}
+
+<div class="discover-page">
+
+    <!-- INTRODUCTION -->
+    <section class="container discover-heading">
+        <p class="discover-eyebrow">EXPLORE FLEXITICKET</p>
+        <h1>Discover Movies & Events</h1>
+        <p>Find your next movie, live event or unforgettable experience.</p>
+    </section>
+
+    <section class="home-promo-section">
+    <div class="container-fluid px-lg-4">
+
+        <div id="flexiHomeCarousel"
+             class="carousel slide home-promo-carousel"
+             data-bs-ride="carousel"
+             data-bs-interval="2000">
+
+            <div class="carousel-inner">
+
+                <div class="carousel-item active">
+                    <a href="/discover/">
+                        <img src="/media/events/FT1.png"
+                             class="d-block w-100 home-promo-image"
+                             alt="FlexiTicket Movie Night">
+                    </a>
+                </div>
+
+                <div class="carousel-item">
+                    <a href="/events/">
+                        <img src="/media/events/FT2.png"
+                             class="d-block w-100 home-promo-image"
+                             alt="Neon Beats event">
+                    </a>
+                </div>
+
+                <div class="carousel-item">
+                    <a href="/events/">
+                        <img src="/media/events/FT3.png"
+                             class="d-block w-100 home-promo-image"
+                             alt="Indie Film Festival">
+                    </a>
+                </div>
+
+            </div>
+
+            <button class="carousel-control-prev"
+                    type="button"
+                    data-bs-target="#flexiHomeCarousel"
+                    data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+
+            <button class="carousel-control-next"
+                    type="button"
+                    data-bs-target="#flexiHomeCarousel"
+                    data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+
+            <div class="carousel-indicators">
+                <button type="button"
+                        data-bs-target="#flexiHomeCarousel"
+                        data-bs-slide-to="0"
+                        class="active"></button>
+                <button type="button"
+                        data-bs-target="#flexiHomeCarousel"
+                        data-bs-slide-to="1"></button>
+                <button type="button"
+                        data-bs-target="#flexiHomeCarousel"
+                        data-bs-slide-to="2"></button>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+    <!-- MAIN TWO COLUMN LAYOUT -->
+    <section class="container discover-layout">
+
+        <!-- LEFT FILTER SIDEBAR -->
+        <aside class="discover-sidebar">
+
+            <h3>Filters</h3>
+
+            <form method="get" action="{% url 'discover' %}">
+
+                <div class="sidebar-filter-group">
+                    <label class="discover-filter-label">Genre</label>
+
+                    <select name="genre" class="form-select">
+                        <option value="">All Genres</option>
+                        {% for genre in genres %}
+                            <option value="{{ genre }}"
+                                {% if selected_genre == genre %}selected{% endif %}>
+                                {{ genre }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="sidebar-filter-group">
+                    <label class="discover-filter-label">Language</label>
+
+                    <select name="language" class="form-select">
+                        <option value="">All Languages</option>
+                        {% for language in languages %}
+                            <option value="{{ language }}"
+                                {% if selected_language == language %}selected{% endif %}>
+                                {{ language }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="sidebar-filter-group">
+                    <label class="discover-filter-label">Format</label>
+
+                    <select name="format" class="form-select">
+                        <option value="">All Formats</option>
+                        {% for format in formats %}
+                            <option value="{{ format }}"
+                                {% if selected_format == format %}selected{% endif %}>
+                                {{ format }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button type="submit"
+                        class="btn discover-apply-btn w-100">
+                    Apply Filters
+                </button>
+
+                <a href="{% url 'discover' %}"
+                   class="btn discover-clear-btn w-100 mt-2">
+                    Clear Filters
+                </a>
+
+            </form>
+
+        </aside>
+
+        <!-- RIGHT CONTENT AREA -->
+        <div class="discover-results">
+
+            <!-- MOVIES -->
+            <section class="discover-section">
+
+                <div class="discover-section-heading">
+                    <div>
+                        <p class="discover-eyebrow">FIND YOUR NEXT WATCH</p>
+                        <h2>Trending Movies</h2>
+                    </div>
+                </div>
+
+                <div class="discover-poster-grid">
+
+                    {% for movie in movies %}
+
+                        <article class="discover-card">
+
+                            <a href="{% url 'movie-detail' movie.id %}"
+                               class="discover-poster-link">
+
+                                {% if movie.poster %}
+                                    <img src="{{ movie.poster.url }}"
+                                         alt="{{ movie.title }}"
+                                         class="discover-poster">
+                                {% else %}
+                                    <div class="discover-poster-placeholder">
+                                        No Poster Available
+                                    </div>
+                                {% endif %}
+
+                            </a>
+
+                            <div class="discover-card-body">
+                                <h3>{{ movie.title }}</h3>
+
+                                <p class="discover-card-meta">
+                                    {{ movie.genre }} · {{ movie.language }}
+                                </p>
+
+                                <a href="{% url 'movie-detail' movie.id %}"
+                                   class="discover-card-link">
+                                    Book Now →
+                                </a>
+                            </div>
+
+                        </article>
+
+                    {% empty %}
+
+                        <div class="discover-empty">
+                            <h4>No movies available</h4>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+            <!-- EVENTS -->
+            <section class="discover-section">
+
+                <div class="discover-section-heading">
+                    <div>
+                        <p class="discover-eyebrow">WHAT'S HAPPENING</p>
+                        <h2>Upcoming Events</h2>
+                    </div>
+                </div>
+
+                <div class="discover-poster-grid">
+
+                    {% for event in events %}
+
+                        <article class="discover-card">
+
+                            <a href="{% url 'event-detail' event.id %}"
+                               class="discover-poster-link">
+
+                                {% if event.poster %}
+                                    <img src="{{ event.poster.url }}"
+                                         alt="{{ event.title }}"
+                                         class="discover-poster">
+                                {% else %}
+                                    <div class="discover-poster-placeholder">
+                                        No Poster Available
+                                    </div>
+                                {% endif %}
+
+                            </a>
+
+                            <div class="discover-card-body">
+                                <h3>{{ event.title }}</h3>
+
+                                <p class="discover-card-meta">
+                                    {{ event.city }}
+                                </p>
+
+                                <a href="{% url 'event-detail' event.id %}"
+                                   class="discover-card-link">
+                                    View Event →
+                                </a>
+                            </div>
+
+                        </article>
+
+                    {% empty %}
+
+                        <div class="discover-empty">
+                            <h4>No published events available</h4>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </section>
+
+    <!-- SPECIAL EXPERIENCES -->
+    <section class="container discover-section">
+
+        <div class="discover-section-heading">
+            <div>
+                <p class="discover-eyebrow">EXPLORE SOMETHING DIFFERENT</p>
+                <h2>Special Experiences</h2>
+            </div>
+        </div>
+
+        <div class="row g-4">
+
+            {% for experience in experiences %}
+
+                <div class="col-12 col-md-6">
+
+                    <article class="discover-experience-card h-100">
+
+                        <h3>{{ experience.title }}</h3>
+                        <p>{{ experience.description }}</p>
+
+                        {% for event in experience.events.all %}
+
+                            <div class="discover-related-event">
+                                <div>
+                                    <h5>{{ event.title }}</h5>
+                                    <p>{{ event.city }}</p>
+                                </div>
+
+                                <a href="{% url 'event-detail' event.id %}"
+                                   class="discover-card-link">
+                                    Explore →
+                                </a>
+                            </div>
+
+                        {% empty %}
+
+                            <p class="discover-card-meta">
+                                No published events linked to this experience yet.
+                            </p>
+
+                        {% endfor %}
+
+                    </article>
+
+                </div>
+
+            {% empty %}
+
+                <div class="col-12">
+                    <div class="discover-empty">
+                        <h4>No special experiences available yet</h4>
+                    </div>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,89 @@
+
+{% extends "base.html" %}
+
+{% block title %}Organizer Dashboard | FlexiTicket{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="mb-4">
+        <p class="text-uppercase text-secondary mb-2">
+            FlexiTicket Organizer
+        </p>
+
+        <h1>Organizer Dashboard</h1>
+
+        <p class="text-secondary">
+            Welcome, {{ profile.organization_name }}.
+            Manage your events and shows from here.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5>Create Event</h5>
+                    <p class="text-secondary">
+                        Add a new event to FlexiTicket.
+                    </p>
+                    <button class="btn btn-primary" disabled>
+                        Create Event
+                    </button>
+                    <p class="small text-secondary mt-2 mb-0">
+                        Coming in the next phase
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5>Create Show</h5>
+                    <p class="text-secondary">
+                        Schedule a movie or event show.
+                    </p>
+                    <button class="btn btn-primary" disabled>
+                        Create Show
+                    </button>
+                    <p class="small text-secondary mt-2 mb-0">
+                        Coming in the next phase
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5>Manage Events</h5>
+                    <p class="text-secondary">
+                        View and manage your events.
+                    </p>
+                    <button class="btn btn-outline-primary" disabled>
+                        View Events
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5>Manage Shows</h5>
+                    <p class="text-secondary">
+                        View your scheduled shows.
+                    </p>
+                    <button class="btn btn-outline-primary" disabled>
+                        View Shows
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

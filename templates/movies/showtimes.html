@@ -1,0 +1,685 @@
+﻿
+{% extends "base.html" %}
+
+{% block title %}{{ movie.title }} Showtimes | FlexiTicket{% endblock %}
+
+{% block extra_css %}
+<style>
+.ft-showtimes-page {
+    background: #f2f4f8;
+    min-height: 100vh;
+    color: #202638;
+    padding-bottom: 60px;
+}
+
+.ft-showtimes-container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 28px 18px;
+}
+
+.ft-movie-heading {
+    background: #fff;
+    padding: 24px 28px;
+    border-radius: 12px 12px 0 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.ft-movie-heading h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.ft-movie-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ft-movie-meta span {
+    border: 1px solid #cbd0d8;
+    border-radius: 20px;
+    padding: 4px 11px;
+    color: #626b7b;
+    font-size: 12px;
+}
+
+.ft-date-bar {
+    background: #fff;
+    display: flex;
+    gap: 8px;
+    padding: 18px 22px;
+    overflow-x: auto;
+    border-bottom: 1px solid #ddd;
+}
+
+.ft-date-option {
+    min-width: 65px;
+    text-align: center;
+    text-decoration: none;
+    color: #50596a;
+    padding: 9px 7px;
+    border-radius: 9px;
+    transition: .2s;
+}
+
+.ft-date-option strong {
+    display: block;
+    font-size: 20px;
+    margin: 3px 0;
+}
+
+.ft-date-option small {
+    font-size: 11px;
+}
+
+.ft-date-option.active {
+    background: #ff4d67;
+    color: #fff;
+}
+
+.ft-date-option:not(.active):hover {
+    background: #fff0f2;
+    color: #ff4d67;
+}
+
+.ft-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    align-items: center;
+    background: #fff;
+    padding: 13px 22px;
+    font-size: 12px;
+    color: #697386;
+}
+
+.ft-availability-legend {
+    margin-left: auto;
+    display: flex;
+    gap: 15px;
+}
+
+.ft-legend-dot {
+    display: inline-block;
+    height: 8px;
+    width: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+}
+
+.ft-dot-available {
+    background: #28b66b;
+}
+
+.ft-dot-fast {
+    background: #e5ad19;
+}
+
+.ft-dot-sold {
+    background: #9ca3af;
+}
+
+.ft-cinema-card {
+    background: #fff;
+    margin-top: 18px;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 15px rgba(20, 30, 50, .04);
+}
+
+.ft-cinema-name {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.ft-cinema-location {
+    color: #8991a0;
+    font-size: 12px;
+}
+
+.ft-show-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 25px;
+}
+
+.ft-showtime-wrap {
+    position: relative;
+}
+
+.ft-showtime-button {
+    min-width: 112px;
+    display: block;
+    padding: 12px 18px;
+    text-align: center;
+    border: 1px solid #25a968;
+    border-left: 4px solid #25a968;
+    border-radius: 4px;
+    color: #26965e;
+    text-decoration: none;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    transition: .2s;
+}
+
+.ft-showtime-button:hover {
+    background: #effbf4;
+    color: #16834d;
+    box-shadow: 0 3px 10px rgba(0,0,0,.08);
+}
+
+.ft-showtime-button.fast {
+    border-color: #e4ae22;
+    border-left-color: #e4ae22;
+    color: #b98a0d;
+}
+
+.ft-showtime-button.sold {
+    border-color: #c7cbd2;
+    border-left-color: #9ca3af;
+    color: #9298a3;
+    background: #f5f6f8;
+    pointer-events: none;
+}
+
+.ft-show-tooltip {
+    display: none;
+    position: absolute;
+    z-index: 20;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 90vw;
+    padding: 15px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 6px 25px rgba(0,0,0,.18);
+}
+
+.ft-showtime-wrap:hover .ft-show-tooltip,
+.ft-showtime-wrap:focus-within .ft-show-tooltip {
+    display: block;
+}
+
+.ft-tooltip-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 18px;
+    overflow-x: auto;
+}
+
+.ft-tooltip-item {
+    flex: 0 0 auto;
+    min-width: 65px;
+    text-align: center;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.ft-tooltip-item strong {
+    display: block;
+    font-size: 14px;
+    color: #252b38;
+}
+
+.ft-tooltip-item span {
+    display: block;
+    color: #6b7280;
+    margin-top: 3px;
+}
+
+.ft-tooltip-item .available {
+    color: #24a45f;
+}
+
+.ft-tooltip-item .fast {
+    color: #d6a10d;
+}
+
+.ft-tooltip-item .sold {
+    color: #9298a3;
+}
+
+.ft-empty-state {
+    background: #fff;
+    text-align: center;
+    padding: 65px 20px;
+    margin-top: 20px;
+    border-radius: 10px;
+}
+
+.ft-empty-state h4 {
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.ft-empty-state p {
+    color: #858d9b;
+}
+
+@media (max-width: 600px) {
+    .ft-movie-heading {
+        padding: 20px 16px;
+    }
+
+    .ft-movie-heading h1 {
+        font-size: 23px;
+    }
+
+    .ft-cinema-card {
+        padding: 18px;
+    }
+
+    .ft-show-tooltip {
+        width: 285px;
+        left: 0;
+        transform: none;
+    }
+
+    .ft-availability-legend {
+        margin-left: 0;
+        width: 100%;
+    }
+}
+/* SHOWTIME SEAT POPUP */
+.ft-seat-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(0, 0, 0, .65);
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.ft-seat-modal.open {
+    display: flex;
+}
+
+.ft-seat-modal-content {
+    width: 100%;
+    max-width: 430px;
+    background: #fff;
+    color: #252b38;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,.3);
+}
+
+.ft-seat-modal-header {
+    padding: 20px 22px 12px;
+    text-align: center;
+}
+
+.ft-seat-modal-header h3 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 7px;
+}
+
+.ft-seat-modal-header p {
+    color: #7b8492;
+    font-size: 12px;
+    margin: 0;
+}
+
+.ft-seat-quantity {
+    display: flex;
+    justify-content: center;
+    gap: 7px;
+    padding: 15px 10px 20px;
+}
+
+.ft-seat-quantity button {
+    width: 31px;
+    height: 31px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+    color: #333;
+}
+
+.ft-seat-quantity button.active {
+    background: #e94e68;
+    color: #fff;
+}
+
+.ft-modal-categories {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    padding: 17px 20px;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
+
+.ft-modal-category {
+    flex: 0 0 auto;
+    min-width: 75px;
+    text-align: center;
+    font-size: 11px;
+}
+
+.ft-modal-category strong,
+.ft-modal-category span {
+    display: block;
+}
+
+.ft-modal-category strong {
+    font-size: 14px;
+    color: #252b38;
+}
+
+.ft-modal-category .category-name {
+    margin: 5px 0;
+    color: #687080;
+}
+
+.ft-modal-category .available {
+    color: #28a765;
+}
+
+.ft-modal-category .fast {
+    color: #d5a21a;
+}
+
+.ft-modal-category .sold {
+    color: #9298a3;
+}
+
+.ft-seat-modal-footer {
+    padding: 13px;
+}
+
+.ft-select-seats-button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    border: 0;
+    border-radius: 6px;
+    background: #e94e68;
+    color: #fff;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+}
+
+.ft-select-seats-button:hover {
+    background: #d93e59;
+    color: #fff;
+}
+
+.ft-modal-close {
+    float: right;
+    border: 0;
+    background: transparent;
+    font-size: 22px;
+    color: #777;
+    cursor: pointer;
+}
+
+.ft-showtime-button.sold {
+    cursor: not-allowed;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ft-showtimes-page">
+
+    <div class="ft-showtimes-container">
+
+        <!-- MOVIE HEADING -->
+        <section class="ft-movie-heading">
+            <h1>{{ movie.title }} - ({{ movie.language }})</h1>
+
+            <div class="ft-movie-meta">
+                {% if movie.duration_minutes %}
+                    <span>Movie runtime: {{ movie.duration_display }}</span>
+                {% endif %}
+
+                {% if movie.certification %}
+                    <span>{{ movie.get_certification_display }}</span>
+                {% endif %}
+
+                {% if movie.genre %}
+                    <span>{{ movie.genre }}</span>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- DATE SELECTOR -->
+        <nav class="ft-date-bar" aria-label="Choose show date">
+            {% for day in date_options %}
+                <a
+                    href="?date={{ day|date:'Y-m-d' }}"
+                    class="ft-date-option {% if day == selected_date %}active{% endif %}"
+                    {% if day == selected_date %}aria-current="date"{% endif %}
+                >
+                    <small>{{ day|date:"D"|upper }}</small>
+                    <strong>{{ day|date:"d" }}</strong>
+                    <small>{{ day|date:"M"|upper }}</small>
+                </a>
+            {% endfor %}
+        </nav>
+
+        <!-- AVAILABILITY LEGEND -->
+        <div class="ft-filter-bar">
+            <span>&#9679; Selected date: {{ selected_date|date:"D, d M Y" }}</span>
+
+            {% if selected_city %}
+                <span>&#9679; {{ selected_city }}</span>
+            {% endif %}
+
+            <div class="ft-availability-legend">
+                <span><i class="ft-legend-dot ft-dot-available"></i>AVAILABLE</span>
+                <span><i class="ft-legend-dot ft-dot-fast"></i>FILLING FAST</span>
+                <span><i class="ft-legend-dot ft-dot-sold"></i>SOLD OUT</span>
+            </div>
+        </div>
+
+        <!-- CINEMA LIST -->
+        {% regroup shows by screen.venue as venue_groups %}
+
+        {% for venue_group in venue_groups %}
+            <section class="ft-cinema-card">
+
+                <h3 class="ft-cinema-name">
+                    {{ venue_group.grouper.name }}
+                </h3>
+
+                <p class="ft-cinema-location">
+                    {{ venue_group.grouper.city }}
+                    {% if venue_group.grouper.address %}
+                        &middot; {{ venue_group.grouper.address }}
+                    {% endif %}
+                </p>
+
+                <div class="ft-show-list">
+
+                    {% for show in venue_group.list %}
+                        <div class="ft-showtime-wrap">
+
+                            {% with available_count=show.category_availability %}
+                                {% if show.overall_availability == 'SOLD OUT' %}
+                                    <button type="button"
+                                            class="ft-showtime-button sold"
+                                            disabled>
+                                        {{ show.start_time|date:"h:i A" }}
+                                        <small class="d-block">{{ show.get_format_display }}</small>
+                                    </button>
+                                {% else %}
+                                    <button type="button"
+                                            class="ft-showtime-button
+                                            {% if show.overall_availability == 'FILLING FAST' %}fast{% endif %}"
+                                            onclick="openSeatModal('seatModal{{ show.id }}')">
+                                        {{ show.start_time|date:"h:i A" }}
+                                        <small class="d-block">{{ show.get_format_display }}</small>
+                                    </button>
+                                {% endif %}
+                            {% endwith %}
+                            {% if show.overall_availability != 'SOLD OUT' %}
+                                <div class="ft-seat-modal" id="seatModal{{ show.id }}">
+                                    <div class="ft-seat-modal-content">
+
+                                        <div class="ft-seat-modal-header">
+                                            <button type="button"
+                                                    class="ft-modal-close"
+                                                    onclick="closeSeatModal('seatModal{{ show.id }}')">
+                                                &times;
+                                            </button>
+
+                                            <h3>How many seats?</h3>
+
+                                            <p>
+                                                {{ movie.title }} &middot;
+                                                {{ show.start_time|date:"h:i A" }}
+                                            </p>
+                                        </div>
+
+                                        <div class="ft-seat-quantity">
+                                            {% for number in "12345678910" %}
+                                                <button type="button"
+                                                        class="{% if forloop.counter == 2 %}active{% endif %}"
+                                                        onclick="selectSeatQuantity(this, {{ forloop.counter }}, 'seatLink{{ show.id }}')">
+                                                    {{ forloop.counter }}
+                                                </button>
+                                            {% endfor %}
+                                        </div>
+
+                                        <div class="ft-modal-categories">
+                                            {% for category in show.category_availability %}
+                                                <div class="ft-modal-category">
+                                                    <strong>&#8377;{{ category.price }}</strong>
+
+                                                    <span class="category-name">
+                                                        {{ category.name }}
+                                                    </span>
+
+                                                    <span class="
+                                                        {% if category.status == 'AVAILABLE' %}available
+                                                        {% elif category.status == 'FILLING FAST' %}fast
+                                                        {% else %}sold
+                                                        {% endif %}">
+                                                        {{ category.status }}
+                                                    </span>
+                                                </div>
+                                            {% empty %}
+                                                <p class="text-secondary">Seat availability not available.</p>
+                                            {% endfor %}
+                                        </div>
+
+                                        <div class="ft-seat-modal-footer">
+                                            <a href="/shows/{{ show.id }}/seats/?seats=2"
+                                            id="seatLink{{ show.id }}"
+                                            class="ft-select-seats-button">
+                                                Select Seats
+                                            </a>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            {% endif %}
+                            <!-- HOVER AVAILABILITY -->
+                            <div class="ft-show-tooltip">
+                                <div class="ft-tooltip-grid">
+
+                                    {% for category in show.category_availability %}
+                                        <div class="ft-tooltip-item">
+                                            <strong>&#8377;{{ category.price }}</strong>
+                                            <span>{{ category.name }}</span>
+
+                                            <span class="
+                                                {% if category.status == 'AVAILABLE' %}available
+                                                {% elif category.status == 'FILLING FAST' %}fast
+                                                {% else %}sold
+                                                {% endif %}
+                                            ">
+                                                {{ category.status }}
+                                            </span>
+                                        </div>
+                                    {% empty %}
+                                        <p class="text-secondary mb-0">
+                                            Seat availability not available.
+                                        </p>
+                                    {% endfor %}
+
+                                </div>
+                            </div>
+
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+            </section>
+        {% empty %}
+            <section class="ft-empty-state">
+                <h4>No shows available on this date</h4>
+                <p>
+                    There are currently no upcoming screenings for
+                    {{ movie.title }} on {{ selected_date|date:"d M Y" }}.
+                </p>
+                <p>Choose another date to check available showtimes.</p>
+            </section>
+        {% endfor %}
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openSeatModal(modalId) {
+    const modal = document.getElementById(modalId);
+
+    if (modal) {
+        modal.classList.add("open");
+    }
+}
+
+function closeSeatModal(modalId) {
+    const modal = document.getElementById(modalId);
+
+    if (modal) {
+        modal.classList.remove("open");
+    }
+}
+
+function selectSeatQuantity(button, quantity, linkId) {
+    const container = button.parentElement;
+
+    container.querySelectorAll("button").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    const link = document.getElementById(linkId);
+
+    if (link) {
+        const url = new URL(link.href);
+        url.searchParams.set("seats", quantity);
+        link.href = url.toString();
+    }
+}
+
+document.querySelectorAll(".ft-seat-modal").forEach(modal => {
+    modal.addEventListener("click", function(event) {
+        if (event.target === modal) {
+            modal.classList.remove("open");
+        }
+    });
+});
+</script>
+{% endblock %}
+

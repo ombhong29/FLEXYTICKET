@@ -1,0 +1,1044 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ event.title }} | FlexiTicket{% endblock %}
+
+{% block extra_css %}
+<style>
+/* =========================================
+   FLEXITICKET - EVENT DETAIL PAGE
+========================================= */
+
+.ft-event-page {
+    background: #f5f6f8;
+    color: #202638;
+    min-height: 100vh;
+    padding-bottom: 100px;
+}
+
+.ft-event-hero {
+    background: #fff;
+    padding: 35px 0 40px;
+    border-bottom: 1px solid #e9ebef;
+}
+
+.ft-event-page-title {
+    font-size: clamp(27px, 3vw, 38px);
+    font-weight: 750;
+    margin-bottom: 25px;
+    color: #182033;
+}
+
+.ft-event-poster-wrap {
+    width: 100%;
+    height: 420px;
+    overflow: hidden;
+    border-radius: 15px;
+    background: #e8ebf1;
+}
+
+.ft-event-poster-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.ft-event-poster-placeholder {
+    height: 100%;
+    display: grid;
+    place-items: center;
+    color: #7b8495;
+    font-size: 18px;
+}
+
+.ft-event-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 19px;
+}
+
+.ft-event-chip {
+    background: #f0f1f5;
+    color: #424b5e;
+    padding: 7px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ft-event-rating-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 22px;
+    padding: 15px 17px;
+    border: 1px solid #e9eaf0;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.ft-event-rating-score {
+    font-size: 19px;
+    font-weight: 750;
+}
+
+.ft-event-rating-score span {
+    color: #e84c64;
+}
+
+.ft-event-rating-text {
+    color: #70798a;
+    font-size: 13px;
+}
+
+.ft-event-booking-card {
+    background: #fff;
+    border: 1px solid #e6e8ed;
+    border-radius: 15px;
+    padding: 24px;
+    box-shadow: 0 8px 30px rgba(20, 30, 50, .07);
+    position: sticky;
+    top: 105px;
+}
+
+.ft-event-booking-heading {
+    font-size: 20px;
+    font-weight: 750;
+    margin-bottom: 20px;
+}
+
+.ft-event-detail-line {
+    display: flex;
+    gap: 13px;
+    padding: 14px 0;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.ft-event-detail-icon {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    background: #fff0f2;
+    border-radius: 9px;
+    color: #e84c64;
+    font-size: 17px;
+}
+
+.ft-event-detail-label {
+    color: #7b8493;
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.ft-event-detail-value {
+    font-weight: 650;
+    font-size: 14px;
+    color: #242d40;
+}
+
+.ft-event-price-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 22px 0 17px;
+}
+
+.ft-event-price-label {
+    color: #70798a;
+    font-size: 13px;
+}
+
+.ft-event-price-value {
+    font-size: 23px;
+    font-weight: 800;
+    color: #202638;
+}
+
+.ft-event-book-btn {
+    width: 100%;
+    border: none;
+    border-radius: 8px;
+    background: #e84c64;
+    color: #fff;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 750;
+    transition: .2s;
+}
+
+.ft-event-book-btn:hover {
+    background: #d93b55;
+    transform: translateY(-1px);
+}
+
+.ft-event-unavailable {
+    background: #f3f4f6;
+    border-radius: 9px;
+    padding: 16px;
+    color: #697386;
+    font-size: 14px;
+    text-align: center;
+}
+
+.ft-event-content {
+    padding-top: 35px;
+}
+
+.ft-event-section {
+    background: #fff;
+    border: 1px solid #e9ebef;
+    border-radius: 13px;
+    padding: 25px;
+    margin-bottom: 24px;
+}
+
+.ft-event-section-title {
+    font-size: 21px;
+    font-weight: 750;
+    margin-bottom: 18px;
+    color: #202638;
+}
+
+.ft-event-description {
+    color: #606b7d;
+    font-size: 15px;
+    line-height: 1.85;
+    white-space: pre-line;
+}
+
+/* =====================================
+   EVENT CUSTOMER REVIEWS
+===================================== */
+
+.ft-customer-reviews {
+    margin-top: 55px;
+}
+
+.ft-customer-eyebrow {
+    display: block;
+    color: #e04460;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.ft-customer-review-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 24px;
+    margin-top: 22px;
+}
+
+.ft-customer-review-card {
+    background: #ffffff;
+    border: 1px solid #344054;
+    border-radius: 13px;
+    padding: 24px;
+    min-height: 138px;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.2s ease;
+}
+
+.ft-customer-review-card:hover {
+    border-color: #e04460;
+}
+
+.ft-customer-review-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 19px;
+}
+
+.ft-customer-review-name {
+    color: #202532;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.ft-customer-review-rating {
+    color: #e5aa00;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.ft-customer-review-comment {
+    color: #202532;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 0 5px;
+}
+
+.ft-customer-review-date {
+    color: #7b8492;
+    font-size: 13px;
+    margin-top: auto;
+    padding-top: 5px;
+}
+
+.ft-event-empty {
+    color: #858e9e;
+    font-size: 14px;
+}
+
+/* Responsive review cards */
+
+@media (max-width: 768px) {
+    .ft-customer-review-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .ft-customer-review-card {
+        padding: 20px;
+    }
+}
+
+.ft-event-empty {
+    color: #858e9e;
+    font-size: 14px;
+}
+
+/* Related events */
+
+.ft-related-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.ft-related-card {
+    min-width: 0;
+    overflow: hidden;
+    border-radius: 11px;
+    border: 1px solid #e9ebef;
+    background: #fff;
+    transition: .2s;
+}
+
+.ft-related-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(20, 30, 50, .09);
+}
+
+.ft-related-poster {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+    background: #edf0f4;
+}
+
+.ft-related-body {
+    padding: 13px;
+}
+
+.ft-related-title {
+    font-weight: 750;
+    font-size: 14px;
+    margin-bottom: 7px;
+    color: #252e41;
+}
+
+.ft-related-meta {
+    color: #7b8493;
+    font-size: 12px;
+}
+
+/* Sticky bottom booking */
+
+.ft-event-fixed-bar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: #fff;
+    border-top: 1px solid #e7e9ee;
+    box-shadow: 0 -5px 20px rgba(20, 30, 50, .07);
+    padding: 12px 20px;
+}
+
+.ft-event-fixed-inner {
+    max-width: 1250px;
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.ft-event-fixed-title {
+    font-weight: 750;
+    font-size: 14px;
+}
+
+.ft-event-fixed-subtitle {
+    font-size: 12px;
+    color: #7b8493;
+    margin-top: 3px;
+}
+
+.ft-event-fixed-button {
+    background: #e84c64;
+    color: #fff;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 7px;
+    font-weight: 750;
+}
+
+/* Quantity modal */
+
+.ft-event-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(12, 18, 30, .65);
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.ft-event-modal.open {
+    display: flex;
+}
+
+.ft-event-modal-box {
+    width: 100%;
+    max-width: 490px;
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
+}
+
+.ft-event-modal-header {
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.ft-event-modal-header h3 {
+    font-size: 18px;
+    font-weight: 750;
+    margin: 0;
+}
+
+.ft-event-modal-close {
+    border: none;
+    background: transparent;
+    font-size: 25px;
+    color: #687284;
+}
+
+.ft-event-modal-body {
+    padding: 22px;
+}
+
+.ft-event-modal-subtitle {
+    font-size: 13px;
+    color: #7b8493;
+    margin-bottom: 17px;
+}
+
+.ft-event-quantity-options {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 9px;
+}
+
+.ft-event-quantity-btn {
+    border: 1px solid #dfe3e9;
+    background: #fff;
+    border-radius: 8px;
+    padding: 11px 5px;
+    font-weight: 700;
+    color: #30394c;
+}
+
+.ft-event-quantity-btn.active {
+    background: #fff0f2;
+    border: 1px solid #e84c64;
+    color: #e84c64;
+}
+
+.ft-event-category-list {
+    margin-top: 22px;
+}
+
+.ft-event-category-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid #edf0f3;
+    font-size: 13px;
+}
+
+.ft-event-category-status {
+    font-weight: 700;
+}
+
+.ft-event-modal-footer {
+    padding: 17px 22px;
+    border-top: 1px solid #edf0f3;
+}
+
+.ft-event-modal-continue {
+    display: block;
+    width: 100%;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 8px;
+    padding: 13px;
+    background: #e84c64;
+    color: #fff;
+    font-weight: 750;
+}
+
+.ft-event-modal-continue:hover {
+    background: #d93b55;
+    color: #fff;
+}
+
+/* Responsive */
+
+@media (max-width: 991px) {
+    .ft-event-poster-wrap {
+        height: 350px;
+    }
+
+    .ft-event-booking-card {
+        position: static;
+    }
+
+    .ft-related-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+    .ft-event-hero {
+        padding-top: 22px;
+    }
+
+    .ft-event-poster-wrap {
+        height: 240px;
+    }
+
+    .ft-event-section {
+        padding: 18px;
+    }
+
+    .ft-event-booking-card {
+        padding: 18px;
+    }
+
+    .ft-related-grid {
+        gap: 11px;
+    }
+
+    .ft-related-poster {
+        height: 160px;
+    }
+
+    .ft-event-fixed-inner {
+        align-items: center;
+    }
+
+    .ft-event-fixed-button {
+        padding: 11px 17px;
+    }
+}
+.ft-rate-now-btn {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 20px;
+    background: #ff4d67;
+    color: #fff;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    transition: background .2s ease;
+}
+
+.ft-rate-now-btn:hover {
+    background: #e63d58;
+    color: #fff;
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+<main class="ft-event-page">
+
+    <!-- EVENT HERO -->
+    <section class="ft-event-hero">
+        <div class="container">
+
+            <h1 class="ft-event-page-title">{{ event.title }}</h1>
+
+            {% with featured_show=upcoming_shows.0 %}
+            <div class="row g-4 align-items-start">
+
+                <!-- LEFT: EVENT POSTER AND DETAILS -->
+                <div class="col-lg-8">
+
+                    <div class="ft-event-poster-wrap">
+                        {% if event.poster %}
+                            <img src="{{ event.poster.url }}"
+                                 alt="{{ event.title }}">
+                        {% else %}
+                            <div class="ft-event-poster-placeholder">
+                                Event poster unavailable
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="ft-event-tags">
+                        <span class="ft-event-chip">
+                            {{ event.category.name }}
+                        </span>
+
+                        <span class="ft-event-chip">
+                            {{ event.city }}
+                        </span>
+
+                        {% if event.allow_resale %}
+                            <span class="ft-event-chip">
+                                Resale available
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    
+                    <div class="ft-event-rating-row">
+                        <div class="ft-event-rating-score">
+                            <span>★</span>
+                            {{ average_rating|default:"0.0"|floatformat:1 }}/5
+                        </div>
+
+                        <div>
+                            <div class="fw-semibold">
+                                Event ratings
+                            </div>
+                            <div class="ft-event-rating-text">
+                                {{ total_ratings|default:0 }} customer ratings
+                            </div>
+                        </div>
+
+                        <a href="{% url 'submit-event-review' event.id %}"
+                        class="ft-rate-now-btn">
+                            ★ Rate Now
+                        </a>
+                    </div>
+
+
+                </div>
+
+
+                <!-- RIGHT: BOOKING CARD -->
+                <div class="col-lg-4">
+                    <div class="ft-event-booking-card">
+
+                        <div class="ft-event-booking-heading">
+                            Book your tickets
+                        </div>
+
+                        {% if featured_show %}
+
+                            <div class="ft-event-detail-line">
+                                <div class="ft-event-detail-icon">📅</div>
+                                <div>
+                                    <div class="ft-event-detail-label">
+                                        Date
+                                    </div>
+                                    <div class="ft-event-detail-value">
+                                        {{ featured_show.start_time|date:"D, d M Y" }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="ft-event-detail-line">
+                                <div class="ft-event-detail-icon">⏰</div>
+                                <div>
+                                    <div class="ft-event-detail-label">
+                                        Time
+                                    </div>
+                                    <div class="ft-event-detail-value">
+                                        {{ featured_show.start_time|date:"h:i A" }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="ft-event-detail-line">
+                                <div class="ft-event-detail-icon">📍</div>
+                                <div>
+                                    <div class="ft-event-detail-label">
+                                        Venue
+                                    </div>
+                                    <div class="ft-event-detail-value">
+                                        {{ featured_show.screen.venue.name }}
+                                    </div>
+                                    <div class="ft-event-rating-text">
+                                        {{ featured_show.screen.name }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="ft-event-price-line">
+                                <div>
+                                    <div class="ft-event-price-label">
+                                        Starting from
+                                    </div>
+                                    <div class="ft-event-price-value">
+                                        {% with cheapest=featured_show.prices.all|dictsort:"price"|first %}
+                                            {% if cheapest %}
+                                                ₹{{ cheapest.price|floatformat:0 }}
+                                            {% else %}
+                                                Price unavailable
+                                            {% endif %}
+                                        {% endwith %}
+                                    </div>
+                                </div>
+                                <span class="ft-event-chip">
+                                    Tickets
+                                </span>
+                            </div>
+
+                            <button type="button"
+                                    class="ft-event-book-btn"
+                                    onclick="openEventModal('eventSeatModal{{ featured_show.id }}')">
+                                Book Now →
+                            </button>
+
+                        {% else %}
+
+                            <div class="ft-event-unavailable">
+                                No upcoming shows are currently available
+                                for this event.
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- QUANTITY MODAL -->
+            {% if featured_show %}
+            <div class="ft-event-modal"
+                 id="eventSeatModal{{ featured_show.id }}"
+                 onclick="if(event.target === this) closeEventModal(this.id)">
+
+                <div class="ft-event-modal-box">
+
+                    <div class="ft-event-modal-header">
+                        <h3>Select ticket quantity</h3>
+
+                        <button type="button"
+                                class="ft-event-modal-close"
+                                onclick="closeEventModal('eventSeatModal{{ featured_show.id }}')">
+                            &times;
+                        </button>
+                    </div>
+
+                    <div class="ft-event-modal-body">
+
+                        <div class="ft-event-modal-subtitle">
+                            Choose how many tickets you want to book.
+                            Maximum 10 tickets.
+                        </div>
+
+                        <div class="ft-event-quantity-options">
+
+                            {% for quantity in "12345678910"|make_list %}
+                                {% if forloop.counter <= 10 %}
+                                <button type="button"
+                                        class="ft-event-quantity-btn {% if forloop.first %}active{% endif %}"
+                                        onclick="selectEventQuantity(
+                                            this,
+                                            {{ forloop.counter }},
+                                            'eventTicketLink{{ featured_show.id }}'
+                                        )">
+                                    {{ forloop.counter }}
+                                </button>
+                                {% endif %}
+                            {% endfor %}
+
+                        </div>
+
+                        {% if featured_show.category_availability %}
+                        <div class="ft-event-category-list">
+                            <div class="fw-bold mb-2">
+                                Ticket availability
+                            </div>
+
+                            {% for category in featured_show.category_availability %}
+                            <div class="ft-event-category-item">
+                                <span>
+                                    {{ category.name }} —
+                                    ₹{{ category.price|floatformat:0 }}
+                                </span>
+
+                                <span class="ft-event-category-status">
+                                    {% if category.status == "SOLD OUT" %}
+                                        <span class="text-danger">Sold out</span>
+                                    {% elif category.status == "FILLING FAST" %}
+                                        <span class="text-warning">Filling fast</span>
+                                    {% else %}
+                                        <span class="text-success">Available</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                    <div class="ft-event-modal-footer">
+                        <a id="eventTicketLink{{ featured_show.id }}"
+                           class="ft-event-modal-continue"
+                           href="{% url 'event-ticket-selection' event.id featured_show.id %}?qty=1">
+                            Continue →
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+            {% endif %}
+            {% endwith %}
+
+        </div>
+    </section>
+
+
+    <!-- PAGE CONTENT -->
+    <section class="ft-event-content">
+        <div class="container">
+
+            <!-- ABOUT EVENT -->
+            <div class="ft-event-section">
+                <h2 class="ft-event-section-title">
+                    About the Event
+                </h2>
+
+                <div class="ft-event-description">
+                    {{ event.description|linebreaks }}
+                </div>
+
+                <div class="mt-3 ft-event-rating-text">
+                    Organised by:
+                    <strong>
+                        {{ event.organizer.organization_name }}
+                    </strong>
+                </div>
+            </div>
+
+
+            <!-- CUSTOMER REVIEWS -->
+            <div class="ft-event-section ft-customer-reviews">
+
+                <span class="ft-customer-eyebrow">
+                    WHAT AUDIENCES SAY
+                </span>
+
+                <h2 class="ft-event-section-title">
+                    Customer Reviews
+                </h2>
+
+                <div class="ft-customer-review-grid">
+
+                    {% for review in reviews %}
+
+                        <div class="ft-customer-review-card">
+
+                            <div class="ft-customer-review-header">
+
+                                <span class="ft-customer-review-name">
+                                    {{ review.user.username }}
+                                </span>
+
+                                <span class="ft-customer-review-rating">
+                                    ★ {{ review.rating }}/5
+                                </span>
+
+                            </div>
+
+                            <p class="ft-customer-review-comment">
+                                {{ review.comment }}
+                            </p>
+
+                            <div class="ft-customer-review-date">
+                                {{ review.created_at|date:"d M Y" }}
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <div class="ft-event-empty">
+                            No reviews available yet. Be the first to share
+                            your experience!
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <!-- RELATED EVENTS -->
+            {% if similar_events %}
+            <div class="ft-event-section">
+
+                <h2 class="ft-event-section-title">
+                    You Might Also Like
+                </h2>
+
+                <div class="ft-related-grid">
+
+                    {% for related_event in similar_events %}
+                    <a href="{% url 'event-detail' related_event.id %}"
+                       class="text-decoration-none">
+
+                        <div class="ft-related-card">
+
+                            {% if related_event.poster %}
+                                <img src="{{ related_event.poster.url }}"
+                                     class="ft-related-poster"
+                                     alt="{{ related_event.title }}">
+                            {% else %}
+                                <div class="ft-related-poster"></div>
+                            {% endif %}
+
+                            <div class="ft-related-body">
+
+                                <div class="ft-related-title">
+                                    {{ related_event.title }}
+                                </div>
+
+                                <div class="ft-related-meta">
+                                    {{ related_event.category.name }}
+                                    · {{ related_event.city }}
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </a>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+            {% endif %}
+
+        </div>
+    </section>
+
+
+    <!-- STICKY BOOKING BAR -->
+    {% with featured_show=upcoming_shows.0 %}
+    {% if featured_show %}
+    <div class="ft-event-fixed-bar">
+
+        <div class="ft-event-fixed-inner">
+
+            <div>
+                <div class="ft-event-fixed-title">
+                    {{ event.title }}
+                </div>
+
+                <div class="ft-event-fixed-subtitle">
+                    {{ featured_show.start_time|date:"d M Y, h:i A" }}
+                </div>
+            </div>
+
+            <button type="button"
+                    class="ft-event-fixed-button"
+                    onclick="openEventModal('eventSeatModal{{ featured_show.id }}')">
+                Book Tickets →
+            </button>
+
+        </div>
+
+    </div>
+    {% endif %}
+    {% endwith %}
+
+</main>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+function openEventModal(modalId) {
+    const modal = document.getElementById(modalId);
+
+    if (!modal) return;
+
+    modal.classList.add("open");
+    document.body.style.overflow = "hidden";
+}
+
+function closeEventModal(modalId) {
+    const modal = document.getElementById(modalId);
+
+    if (!modal) return;
+
+    modal.classList.remove("open");
+    document.body.style.overflow = "";
+}
+
+function selectEventQuantity(button, quantity, linkId) {
+    const container = button.parentElement;
+
+    container.querySelectorAll(".ft-event-quantity-btn").forEach(btn => {
+        btn.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    const link = document.getElementById(linkId);
+
+    if (link) {
+        const url = new URL(link.href);
+        url.searchParams.set("qty", quantity);
+        link.href = url.toString();
+    }
+}
+
+document.addEventListener("keydown", function(event) {
+    if (event.key === "Escape") {
+        document.querySelectorAll(".ft-event-modal.open").forEach(modal => {
+            modal.classList.remove("open");
+        });
+
+        document.body.style.overflow = "";
+    }
+});
+</script>
+{% endblock %}

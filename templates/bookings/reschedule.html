@@ -1,0 +1,73 @@
+ 
+{% extends "base.html" %}
+
+{% block title %}Reschedule Your Booking | FlexiTicket{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+    <div class="mb-4">
+        <p class="section-label">FLEXITICKET RESCHEDULING</p>
+        <h1 class="fw-bold">Reschedule Your Booking</h1>
+        <p class="text-secondary">
+            Choose a new showtime for your existing booking.
+        </p>
+    </div>
+
+    <div class="movie-card p-4 mb-4">
+        <h4>
+            {% if booking.show.movie %}
+                {{ booking.show.movie.title }}
+            {% else %}
+                {{ booking.show.event.title }}
+            {% endif %}
+        </h4>
+        <p class="text-secondary mb-0">
+            Current showtime:
+            {{ booking.show.start_time|date:"d M Y, h:i A" }}
+        </p>
+    </div>
+
+    <h4 class="fw-bold mb-3">Available New Showtimes</h4>
+
+    {% if new_shows %}
+        <div class="row g-4">
+            {% for show in new_shows %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="movie-card p-4 h-100">
+                        <h5 class="fw-bold">
+                            {{ show.start_time|date:"d M Y" }}
+                        </h5>
+
+                        <p class="text-secondary">
+                            {{ show.start_time|date:"h:i A" }}
+                        </p>
+
+                        {% if show.screen %}
+                            <p class="text-secondary">
+                                Screen: {{ show.screen.name }}
+                            </p>
+                        {% endif %}
+
+                        <a href="{% url 'reschedule-seats' booking.id show.id %}"
+                           class="btn btn-flexi w-100 mt-3">
+                            Select Seats
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="movie-card p-4">
+            <p class="text-secondary mb-0">
+                No alternative showtimes are currently available.
+            </p>
+        </div>
+    {% endif %}
+
+    <a href="{% url 'my-bookings' %}" class="btn btn-outline-secondary mt-4">
+        Back to My Bookings
+    </a>
+
+</div>
+{% endblock %}

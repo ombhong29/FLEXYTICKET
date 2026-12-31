@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Login | FlexiTicket{% endblock %}
+
+{% block content %}
+
+<div class="auth-page auth-login-page">
+    <div class="auth-container">
+
+        <div class="login-card">
+
+            <!-- BRAND -->
+            <div class="text-center mb-4">
+                <div class="auth-icon">🎟</div>
+
+                <h2 class="auth-brand">
+                    Flexi<span>Ticket</span>
+                </h2>
+
+                <p class="auth-subtitle">
+                    Welcome back! Your next experience awaits.
+                </p>
+            </div>
+
+            <!-- HEADING -->
+            <div class="mb-4">
+                <p class="section-label">WELCOME BACK</p>
+                <h3 class="auth-heading">Sign in to your account</h3>
+                <p class="auth-description">
+                    Enter your details to continue.
+                </p>
+            </div>
+
+            <!-- ERRORS -->
+            {% if form.errors %}
+                <div class="alert alert-danger">
+                    Invalid username or password. Please try again.
+                </div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+
+                <!-- USERNAME -->
+                <div class="mb-3">
+                    <label class="auth-label" for="{{ form.username.id_for_label }}">
+                        Username
+                    </label>
+
+                    {{ form.username }}
+
+                    {% for error in form.username.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="mb-4">
+                    <label class="auth-label" for="{{ form.password.id_for_label }}">
+                        Password
+                    </label>
+
+                    <div class="password-wrapper">
+                        {{ form.password }}
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="togglePassword">
+                            Show
+                        </button>
+                    </div>
+
+                    {% for error in form.password.errors %}
+                        <small class="text-danger">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+                <!-- LOGIN BUTTON -->
+                <button type="submit" class="btn btn-flexi auth-submit w-100">
+                    Sign In
+                </button>
+
+            </form>
+
+            <!-- REGISTER LINK -->
+            <div class="auth-register text-center mt-4">
+                <p>
+                    Don't have an account?
+                    <a href="{% url 'register' %}">
+                        Create Account
+                    </a>
+                </p>
+            </div>
+
+        </div>
+
+        <p class="auth-bottom-text text-center">
+            Discover experiences. Book tickets. Make memories.
+        </p>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const passwordInput = document.getElementById("id_password");
+    const toggleButton = document.getElementById("togglePassword");
+
+    if (passwordInput && toggleButton) {
+
+        toggleButton.addEventListener("click", function () {
+
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                toggleButton.textContent = "Hide";
+            } else {
+                passwordInput.type = "password";
+                toggleButton.textContent = "Show";
+            }
+
+        });
+
+    }
+
+});
+</script>
+
+{% endblock %}

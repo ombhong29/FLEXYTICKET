@@ -1,0 +1,398 @@
+﻿{% extends "base.html" %}
+
+{% block title %}FlexiTicket | Discover Movies & Events{% endblock %}
+
+{% block content %}
+
+
+<br>
+<!-- HOMEPAGE PROMOTIONAL BANNER -->
+<section class="home-promo-section">
+    <div class="container-fluid px-0">
+
+        <div id="flexiHomeCarousel"
+             class="carousel slide home-promo-carousel"
+             data-bs-ride="carousel"
+             data-bs-interval="3000">
+
+            <div class="carousel-inner">
+
+                <div class="carousel-item active">
+                    <a href="/discover/">
+                        <img src="/media/events/FT1.png"
+                             class="d-block w-100 home-promo-image"
+                             alt="FlexiTicket Movie Night">
+                    </a>
+                </div>
+
+                <div class="carousel-item">
+                    <a href="/events/">
+                        <img src="/media/events/FT2.png"
+                             class="d-block w-100 home-promo-image"
+                             alt="Neon Beats event">
+                    </a>
+                </div>
+
+                <div class="carousel-item">
+                    <a href="/events/">
+                        <img src="/media/events/FT3.png"
+                             class="d-block w-100 home-promo-image"
+                             alt="Indie Film Festival">
+                    </a>
+                </div>
+
+            </div>
+
+            <button class="carousel-control-prev"
+                    type="button"
+                    data-bs-target="#flexiHomeCarousel"
+                    data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+
+            <button class="carousel-control-next"
+                    type="button"
+                    data-bs-target="#flexiHomeCarousel"
+                    data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+
+            <div class="carousel-indicators">
+                <button type="button" data-bs-target="#flexiHomeCarousel"
+                        data-bs-slide-to="0" class="active"></button>
+
+                <button type="button" data-bs-target="#flexiHomeCarousel"
+                        data-bs-slide-to="1"></button>
+
+                <button type="button" data-bs-target="#flexiHomeCarousel"
+                        data-bs-slide-to="2"></button>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- FEATURED MOVIES -->
+<section class="container py-5">
+    <div class="section-heading">
+        <div>
+            <p class="section-label">NOW SHOWING</p>
+            <h2>Featured Movies</h2>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        {% for movie in movies %}
+        <div class="col-6 col-md-4 col-lg-3">
+
+            <div class="content-card h-100">
+
+                {% if movie.poster %}
+                    <img src="{{ movie.poster.url }}"
+                         alt="{{ movie.title }}"
+                         class="content-poster">
+                {% else %}
+                    <div class="poster-placeholder">
+                        No Poster Available
+                    </div>
+                {% endif %}
+
+                <div class="p-3">
+                    <h5>{{ movie.title }}</h5>
+
+                    <p class="card-meta">
+                        {{ movie.genre }} &middot; {{ movie.language }}
+                    </p>
+
+                    <!-- MOVIE DESCRIPTION -->
+                    <p class="card-description movie-description">
+                        {{ movie.duration_display }}
+                    </p>
+
+                    <!-- READ MORE -->
+                    <div class="read-more-container">
+                        <a href="{% url 'movie-detail' movie.id %}"
+                        class="read-more-link">
+                            Read more
+                        </a>
+                    </div>
+
+                    <!-- BOOK BUTTON -->
+                    <div class="poster-card-footer">
+                        <a href="{% url 'movie-detail' movie.id %}"
+                        class="btn btn-flexi btn-sm">
+                            Book Now
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+        <div class="col-12">
+            <p class="empty-message">
+                No movies available right now.
+            </p>
+        </div>
+        {% endfor %}
+
+    </div>
+</section>
+
+
+
+
+
+
+
+<!-- ==========================================
+     UPCOMING EVENTS
+========================================== -->
+
+<section class="container py-5">
+
+    <h2 class="section-title mb-4">Upcoming Events</h2>
+
+    {% if events %}
+    <div id="eventsCarousel" class="poster-carousel">
+
+        <button type="button"
+                class="poster-arrow poster-arrow-left"
+                data-carousel-prev="eventsCarousel">
+            &#10094;
+        </button>
+
+        <button type="button"
+                class="poster-arrow poster-arrow-right"
+                data-carousel-next="eventsCarousel">
+            &#10095;
+        </button>
+
+        <div class="poster-grid">
+
+            {% for event in events %}
+
+            <div class="poster-item">
+
+                <div class="content-card poster-card h-100">
+
+                    <!-- <div class="content-poste"> -->
+                        <!-- EVENT POSTER -->
+                    {% if event.poster %}
+                        <img src="{{ event.poster.url }}"
+                             alt="{{ event.title }}"
+                             class="content-poster">
+                    {% else %}
+                        <div class="poster-placeholder">
+                            No Poster Available
+                        </div>
+                    {% endif %}
+                    <!-- </div> -->
+
+                    <!-- EVENT DETAILS -->
+                    <div class="poster-card-body">
+
+                        <h5>{{ event.title }}</h5>
+
+                        <p class="card-meta">
+                            {{ event.category.name }} &middot; {{ event.city }}
+                        </p>
+
+                        <!-- EVENT DESCRIPTION -->
+                        <p class="card-description event-description">
+                            {{ event.description }}
+                        </p>
+
+                        <!-- READ MORE -->
+                        <div class="read-more-container">
+                            <a href="{% url 'event-detail' event.id %}"
+                            class="read-more-link">
+                                Read more
+                            </a>
+                        </div>
+
+                        <!-- BOOK BUTTON -->
+                        <div class="poster-card-footer">
+                            <a href="{% url 'event-detail' event.id %}"
+                               class="btn btn-flexi btn-sm">
+                                Book Now
+                            </a>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+    {% else %}
+        <p class="empty-message">
+            No published events available.
+        </p>
+    {% endif %}
+
+</section>
+
+
+<!-- ==========================================
+     UPCOMING MOVIES
+========================================== -->
+
+<section class="container py-5">
+
+    <h2 class="section-title mb-4">Upcoming Movies</h2>
+
+    {% if upcoming_shows %}
+    <div id="showsCarousel" class="poster-carousel">
+
+        <button type="button"
+                class="poster-arrow poster-arrow-left"
+                data-carousel-prev="showsCarousel">
+            &#10094;
+        </button>
+
+        <button type="button"
+                class="poster-arrow poster-arrow-right"
+                data-carousel-next="showsCarousel">
+            &#10095;
+        </button>
+
+        <div class="poster-grid">
+
+            {% for show in upcoming_shows %}
+
+            <div class="poster-item">
+
+                <div class="show-card poster-card h-100">
+
+                    <!-- MOVIE / EVENT POSTER -->
+                    {% if show.movie and show.movie.poster %}
+
+                        <img src="{{ show.movie.poster.url }}"
+                             alt="{{ show.movie.title }} poster"
+                             class="show-poster">
+
+                    {% elif show.event and show.event.poster %}
+
+                        <img src="{{ show.event.poster.url }}"
+                             alt="{{ show.event.title }} poster"
+                             class="show-poster">
+
+                    {% else %}
+
+                        <div class="poster-placeholder">
+                            No Poster Available
+                        </div>
+
+                    {% endif %}
+
+                    <!-- SHOW DETAILS -->
+                    <div class="poster-card-body">
+
+                        {% if show.movie %}
+                            <h5>{{ show.movie.title }}</h5>
+                        {% else %}
+                            <h5>{{ show.event.title }}</h5>
+                        {% endif %}
+
+                        <p class="card-meta">
+                            {{ show.screen }}
+                        </p>
+
+                        <p class="mb-1">
+                            {{ show.start_time|date:"d M Y" }}
+                        </p>
+
+                        <p class="card-meta">
+                            {{ show.start_time|date:"h:i A" }}
+                        </p>
+
+                        <!-- SELECT SEATS BUTTON -->
+                        <div class="poster-card-footer">
+                            <a href="/shows/{{ show.id }}/seats/"
+                               class="btn btn-flexi btn-sm">
+                                Select Seats
+                            </a>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </div>
+
+    {% else %}
+        <p class="empty-message">
+            No upcoming movies available.
+        </p>
+    {% endif %}
+
+</section>
+
+
+
+
+
+<!-- DISCOVER EXPERIENCES -->
+<section class="container py-5">
+    <p class="section-label">EXPLORE MORE</p>
+    <h2>Discover Experiences</h2>
+
+    <div class="row g-4 mt-2">
+
+        {% for experience in experiences %}
+        <div class="col-md-6 col-lg-4">
+            
+            <div class="experience-card p-4 h-100">
+
+                {% if experience.poster %}
+                    <img src="{{ experience.poster.url }}"
+                        alt="{{ experience.title }}"
+                        class="content-poster">
+                {% else %}
+                    <div class="poster-placeholder">
+                        No Poster Available
+                    </div>
+                {% endif %}
+
+                <h5 class="mt-3">{{ experience.title }}</h5>
+
+                <p class="mt-2">
+                    {{ experience.description|truncatewords:25 }}
+                </p>
+
+                <a href="/discover/"
+                class="discover-card-link">
+                    Explore
+                </a>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+        <div class="col-12">
+            <p class="empty-message">
+                New experiences are coming soon.
+            </p>
+        </div>
+        {% endfor %}
+
+    </div>
+</section>
+
+{% endblock %}
+

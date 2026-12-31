@@ -1,0 +1,426 @@
+﻿
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ movie.title }} | FlexiTicket{% endblock %}
+
+{% block content %}
+
+<!-- MOVIE HERO -->
+<section class="movie-hero">
+    <div class="container py-5">
+
+        <div class="row align-items-center g-5">
+
+            <!-- POSTER -->
+            <div class="col-md-4 col-lg-3">
+
+                {% if movie.poster %}
+                    <img src="{{ movie.poster.url }}"
+                         alt="{{ movie.title }}"
+                         class="movie-hero-poster">
+                {% else %}
+                    <div class="movie-hero-placeholder">
+                        NO POSTER AVAILABLE
+                    </div>
+                {% endif %}
+
+            </div>
+
+            <!-- MOVIE INFORMATION -->
+            <div class="col-md-8 col-lg-9">
+
+                <p class="movie-hero-label">
+                    {% if movie.is_now_showing %}
+                        NOW SHOWING
+                    {% else %}
+                        MOVIE DETAILS
+                    {% endif %}
+                </p>
+
+                <h1 class="movie-hero-title">
+                    {{ movie.title }}
+                </h1>
+
+                {% if movie.tagline %}
+                    <p class="movie-tagline">
+                        {{ movie.tagline }}
+                    </p>
+                {% endif %}
+
+                <!-- RATING -->
+                <div class="movie-rating-box">
+
+                    <div class="rating-main">
+
+                        <span class="rating-star">&#9733;</span>
+
+                        {% if total_ratings %}
+                            <strong>{{ average_rating|floatformat:1 }}/5</strong>
+                            <span>{{ total_ratings }} votes</span>
+                        {% else %}
+                            <strong>Not rated yet</strong>
+                        {% endif %}
+
+                    </div>
+
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'submit-movie-review' movie.id %}"
+                           class="rate-movie-btn">
+                            Rate Now
+                        </a>
+                    {% else %}
+                        <a href="{% url 'login' %}"
+                           class="rate-movie-btn">
+                            Sign in to Rate
+                        </a>
+                    {% endif %}
+
+                </div>
+
+                <!-- MOVIE META -->
+                <div class="movie-hero-meta">
+
+                    <span>{{ movie.duration_display }}</span>
+                    <span>{{ movie.genre }}</span>
+                    <span>{{ movie.language }}</span>
+
+                    {% if movie.certification %}
+                        <span>{{ movie.get_certification_display }}</span>
+                    {% endif %}
+
+                    {% for format in movie.formats %}
+                        <span>{{ format }}</span>
+                    {% endfor %}
+
+                    <span>
+                        {{ movie.release_date|date:"d M Y" }}
+                    </span>
+
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="movie-hero-actions">
+
+                    <a href="{% url 'movie-showtimes' movie.id %}"
+                       class="btn btn-flexi btn-lg">
+                        Book Tickets
+                    </a>
+
+                    {% if movie.trailer_url %}
+                        <a href="{{ movie.trailer_url }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn btn-outline-light btn-lg">
+                            â–¶ Watch Trailer
+                        </a>
+                    {% endif %}
+
+                    <button type="button"
+                            class="btn btn-outline-light btn-lg"
+                            onclick="shareMovie()">
+                        Share
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- ABOUT MOVIE -->
+<section class="container py-5">
+
+    <p class="section-label">SYNOPSIS</p>
+
+    <h2 class="fw-bold mb-3">
+        About the Movie
+    </h2>
+
+    <p class="movie-description">
+        {{ movie.description|default:"Movie description coming soon." }}
+    </p>
+
+</section>
+
+
+<!-- SHOWTIMES
+<section class="container py-4" id="showtimes">
+
+    <p class="section-label">PLAN YOUR VISIT</p>
+
+    <h2 class="fw-bold">Available Showtimes</h2>
+
+    <p class="text-secondary">
+        Choose your cinema and preferred showtime.
+    </p>
+
+    <div class="row g-4 mt-2">
+
+        {% for show in upcoming_shows %}
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="show-card p-4 h-100">
+
+                    <h5 class="fw-bold">
+                        {{ show.screen.venue.name }}
+                    </h5>
+
+                    <p class="card-meta">
+                        {{ show.screen.name }}
+                    </p>
+
+                    <div class="my-3">
+
+                        <p class="mb-1">
+                            <strong>Date</strong>
+                        </p>
+
+                        <p class="card-meta">
+                            {{ show.start_time|date:"d M Y" }}
+                        </p>
+
+                        <p class="mb-1">
+                            <strong>Showtime</strong>
+                        </p>
+
+                        <p class="card-meta">
+                            {{ show.start_time|date:"h:i A" }}
+                            -
+                            {{ show.end_time|date:"h:i A" }}
+                        </p>
+
+                        <p class="card-meta">
+                            Format: {{ show.get_format_display }}
+                        </p>
+
+                    </div>
+
+                    <hr>
+
+                    <h6>Ticket Prices</h6>
+
+                    {% for price in show.prices.all %}
+
+                        <div class="d-flex justify-content-between mb-2">
+
+                            <span>{{ price.category.name }}</span>
+
+                            <strong>â‚¹{{ price.price }}</strong>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p class="text-secondary">
+                            Prices not available.
+                        </p>
+
+                    {% endfor %}
+
+                    <a href="/shows/{{ show.id }}/seats/"
+                       class="btn btn-flexi w-100 mt-3">
+                        Select Seats
+                    </a>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-12">
+
+                <div class="experience-empty p-4 text-center">
+
+                    <h5>No upcoming shows available</h5>
+
+                    <p>
+                        Check back later for new showtimes.
+                    </p>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+ -->
+
+<!-- CUSTOMER REVIEWS -->
+<section class="container py-5">
+
+    <p class="section-label">WHAT AUDIENCES SAY</p>
+
+    <h2 class="fw-bold mb-4">
+        Customer Reviews
+    </h2>
+
+    <div class="row g-4">
+
+        {% for review in reviews %}
+
+            <div class="col-md-6">
+
+                <div class="show-card p-4 h-100">
+
+                    <div class="d-flex justify-content-between">
+
+                        <strong>{{ review.user.username }}</strong>
+
+                        <span class="text-warning">
+                            â˜… {{ review.rating }}/5
+                        </span>
+
+                    </div>
+
+                    <p class="mt-3 mb-0">
+                        {{ review.comment }}
+                    </p>
+
+                    <small class="text-secondary mt-3">
+                        {{ review.created_at|date:"d M Y" }}
+                    </small>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <div class="col-12">
+                <p class="text-secondary">
+                    No approved reviews yet. Be the first to share your experience.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- SIMILAR MOVIES -->
+
+<!-- YOU MIGHT ALSO LIKE -->
+<section class="container py-5">
+
+    <p class="section-label">DISCOVER MORE</p>
+
+    <h2 class="section-title mb-4">You Might Also Like</h2>
+
+    {% if similar_movies %}
+
+    <div id="moviesCarousel" class="poster-carousel">
+
+        <button type="button"
+                class="poster-arrow poster-arrow-left"
+                data-carousel-prev="moviesCarousel">
+            &#10094;
+        </button>
+
+        <button type="button"
+                class="poster-arrow poster-arrow-right"
+                data-carousel-next="moviesCarousel">
+            &#10095;
+        </button>
+
+        <div class="poster-grid">
+
+            {% for movie in similar_movies %}
+
+            <div class="poster-item">
+
+                <div class="content-card poster-card h-100">
+
+                    <!-- MOVIE POSTER -->
+                    {% if movie.poster %}
+                        <img src="{{ movie.poster.url }}"
+                             alt="{{ movie.title }}"
+                             class="content-poster">
+                    {% else %}
+                        <div class="poster-placeholder">
+                            No Poster Available
+                        </div>
+                    {% endif %}
+
+                    <!-- MOVIE DETAILS -->
+                    <div class="poster-card-body">
+
+                        <h5>{{ movie.title }}</h5>
+
+                        <p class="card-meta">
+                            {{ movie.genre }} &middot; {{ movie.language }}
+                        </p>
+
+                        <p class="card-description event-description">
+                            {{ movie.description|truncatewords:10 }}
+                        </p>
+
+                        <!-- READ MORE -->
+                        <div class="read-more-container">
+                            <a href="{% url 'movie-detail' movie.id %}"
+                               class="read-more-link">
+                                Read more
+                            </a>
+                        </div>
+
+                        <!-- BUTTON -->
+                        <div class="poster-card-footer">
+                            <a href="{% url 'movie-detail' movie.id %}#showtimes"
+                               class="btn btn-flexi btn-sm">
+                                Book Now
+                            </a>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+        <p class="empty-message">
+            No recommended movies available.
+        </p>
+
+    {% endif %}
+
+</section>
+
+
+<script>
+function shareMovie() {
+    const movieUrl = window.location.href;
+
+    if (navigator.share) {
+        navigator.share({
+            title: "{{ movie.title|escapejs }}",
+            url: movieUrl
+        });
+    } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(movieUrl);
+        alert("Movie link copied!");
+    }
+}
+</script>
+
+{% endblock %}
+
+

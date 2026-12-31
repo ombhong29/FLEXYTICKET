@@ -1,0 +1,921 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Select Event Tickets | FlexiTicket{% endblock %}
+
+{% block extra_css %}
+<style>
+
+/* ==========================================
+   FLEXITICKET - EVENT TICKET SELECTION
+========================================== */
+
+.ft-event-ticket-page {
+    min-height: 100vh;
+    background: #f3f4f6;
+    color: #202532;
+    font-family: Arial, sans-serif;
+    padding-bottom: 45px;
+}
+
+/* ==========================================
+   TOP HEADER
+========================================== */
+
+.ft-ticket-topbar {
+    background: #fff;
+    border-bottom: 1px solid #e2e5e9;
+    padding: 17px 0;
+}
+
+.ft-ticket-back {
+    display: inline-block;
+    color: #263247;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.ft-ticket-back:hover {
+    color: #e84c64;
+}
+
+.ft-ticket-topbar h1 {
+    color: #171b25;
+    font-size: 24px;
+    font-weight: 800;
+    margin: 3px 0 5px;
+}
+
+.ft-ticket-topbar p {
+    color: #555d6b;
+    font-size: 14px;
+    margin: 0;
+}
+
+.ft-ticket-live {
+    color: #16864a;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ==========================================
+   MAIN LAYOUT
+========================================== */
+
+.ft-ticket-main {
+    padding-top: 26px;
+}
+
+.ft-ticket-main > .row {
+    align-items: flex-start;
+}
+
+/* ==========================================
+   LEFT SIDE - VENUE MAP
+========================================== */
+
+.ft-venue-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.ft-venue-heading h2 {
+    color: #171b25;
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.ft-venue-heading p {
+    color: #505968;
+    font-size: 13px;
+    margin: 5px 0 0;
+}
+
+.ft-venue-canvas {
+    position: relative;
+    min-height: 570px;
+    padding: 20px;
+    background: #e7e9ee;
+    border: 1px solid #d5d9e0;
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+/* Map toolbar */
+
+.ft-map-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    position: relative;
+    z-index: 2;
+}
+
+.ft-map-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 14px;
+    background: #fff;
+    border: 1px solid #d5d9e0;
+    border-radius: 25px;
+    color: #202532;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.ft-map-pill.dark {
+    background: #202532;
+    border-color: #202532;
+    color: #fff;
+}
+
+/* SVG map */
+
+.ft-map-area {
+    width: 100%;
+    max-width: 760px;
+    margin: 22px auto 25px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.ft-map-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 490px;
+}
+
+/* Stage */
+
+.ft-map-stage {
+    fill: #171b25;
+}
+
+.ft-map-stage-text {
+    fill: #fff;
+    font-size: 19px;
+    font-weight: 900;
+    text-anchor: middle;
+    letter-spacing: 1px;
+}
+
+.ft-map-ramp {
+    fill: #333944;
+}
+
+/* Ticket zones */
+
+.ft-map-zone {
+    cursor: pointer;
+    stroke: #fff;
+    stroke-width: 4;
+    transition: filter .2s, stroke .2s, opacity .2s;
+}
+
+.ft-map-zone:hover {
+    stroke: #17202d;
+    stroke-width: 5;
+    filter: brightness(.96);
+}
+
+.ft-map-zone.is-selected {
+    stroke: #17202d;
+    stroke-width: 7;
+    filter: brightness(.94);
+}
+
+.ft-map-zone.is-sold-out {
+    opacity: .32;
+    cursor: not-allowed;
+}
+
+/* Zone text */
+
+.ft-map-label {
+    fill: #17202d;
+    font-size: 20px;
+    font-weight: 900;
+    text-anchor: middle;
+    pointer-events: none;
+    stroke: rgba(255,255,255,.75);
+    stroke-width: 2px;
+    paint-order: stroke fill;
+}
+
+.ft-map-price {
+    fill: #17202d;
+    font-size: 16px;
+    font-weight: 900;
+    text-anchor: middle;
+    pointer-events: none;
+    stroke: rgba(255,255,255,.8);
+    stroke-width: 2px;
+    paint-order: stroke fill;
+}
+
+/* Map legend */
+
+.ft-map-legend {
+    position: absolute;
+    bottom: 18px;
+    left: 20px;
+    display: flex;
+    align-items: center;
+    background: #fff;
+    color: #343b48;
+    padding: 9px 13px;
+    border: 1px solid #d5d9e0;
+    border-radius: 22px;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+.ft-map-legend span {
+    width: 10px;
+    height: 10px;
+    background: #999;
+    border-radius: 50%;
+    margin-right: 7px;
+}
+
+/* Zoom controls */
+
+.ft-map-zoom {
+    position: absolute;
+    bottom: 17px;
+    right: 20px;
+    display: flex;
+    gap: 6px;
+}
+
+.ft-map-zoom button {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #d5d9e0;
+    border-radius: 7px;
+    background: #fff;
+    color: #202532;
+    font-size: 22px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.ft-map-zoom button:hover {
+    background: #f0f1f4;
+}
+
+/* ==========================================
+   RIGHT SIDE - TICKET CATEGORIES
+========================================== */
+
+.ft-ticket-sidebar {
+    background: #fff;
+    border: 1px solid #dfe2e7;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.04);
+}
+
+.ft-sidebar-heading {
+    color: #171b25;
+    font-size: 19px;
+    font-weight: 850;
+    margin: 0 0 5px;
+}
+
+.ft-sidebar-subtitle {
+    color: #555d6b;
+    font-size: 12px;
+    margin-bottom: 16px;
+    line-height: 1.5;
+}
+
+.ft-ticket-category-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+/* Category cards */
+
+.ft-ticket-category-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 13px;
+    background: #fff;
+    border: 1px solid #dce0e6;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.ft-ticket-category-card:hover,
+.ft-ticket-category-card.is-selected {
+    border-color: #e84c64;
+    background: #fff7f8;
+}
+
+/* Mini map */
+
+.ft-ticket-mini-map {
+    width: 65px;
+    min-width: 65px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #edf0f3;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.ft-ticket-mini-map svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* Category information */
+
+.ft-ticket-category-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.ft-ticket-category-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 7px;
+}
+
+.ft-ticket-category-name {
+    color: #202532;
+    font-size: 13px;
+    font-weight: 850;
+}
+
+.ft-ticket-category-price {
+    color: #c92e49;
+    font-size: 14px;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.ft-ticket-category-description {
+    color: #505968;
+    font-size: 11px;
+    line-height: 1.5;
+    margin-top: 5px;
+}
+
+.ft-ticket-category-availability {
+    color: #08743d;
+    font-size: 11px;
+    font-weight: 800;
+    margin-top: 6px;
+}
+
+/* Quantity controls */
+
+.ft-ticket-category-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 9px;
+}
+
+.ft-ticket-quantity-control {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.ft-ticket-quantity-control button {
+    width: 28px;
+    height: 28px;
+    border: 1px solid #e84c64;
+    border-radius: 5px;
+    background: #fff;
+    color: #e84c64;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.ft-ticket-quantity-control button:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+.ft-ticket-quantity {
+    min-width: 15px;
+    text-align: center;
+    color: #202532;
+    font-size: 13px;
+    font-weight: 900;
+}
+
+/* ==========================================
+   BOOKING SUMMARY
+========================================== */
+
+.ft-ticket-summary {
+    position: sticky;
+    top: 95px;
+    margin-top: 14px;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #dfe2e7;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.04);
+}
+
+.ft-ticket-summary h3 {
+    color: #171b25;
+    font-size: 18px;
+    font-weight: 850;
+    margin: 0 0 13px;
+}
+
+.ft-ticket-summary-event {
+    color: #202532;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.ft-ticket-summary-location {
+    color: #555d6b;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.ft-ticket-summary-divider {
+    border-top: 1px solid #e8e9ed;
+    margin: 14px 0;
+}
+
+.ft-ticket-summary-heading {
+    color: #343b48;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.ft-ticket-summary-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 0;
+    color: #343b48;
+    font-size: 12px;
+}
+
+.ft-ticket-summary-empty {
+    color: #626b79;
+    font-size: 12px;
+}
+
+.ft-ticket-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #202532;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.ft-ticket-total strong {
+    color: #c92e49;
+    font-size: 21px;
+}
+
+/* Continue button */
+
+.ft-ticket-continue {
+    width: 100%;
+    margin-top: 15px;
+    padding: 13px;
+    border: none;
+    border-radius: 7px;
+    background: #e84c64;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.ft-ticket-continue:hover:not(:disabled) {
+    background: #d93652;
+}
+
+.ft-ticket-continue:disabled {
+    background: #c9c9c9;
+    cursor: not-allowed;
+}
+
+.ft-ticket-notice {
+    color: #d33c52;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 10px 0 0;
+}
+
+.ft-ticket-note {
+    color: #626b79;
+    font-size: 10px;
+    margin: 10px 0 0;
+}
+
+/* ==========================================
+   RESPONSIVE LAYOUT
+========================================== */
+
+@media (max-width: 991px) {
+    .ft-ticket-main {
+        padding-top: 18px;
+    }
+
+    .ft-venue-canvas {
+        min-height: 460px;
+    }
+
+    .ft-ticket-summary {
+        position: static;
+    }
+
+    .ft-ticket-sidebar {
+        margin-top: 5px;
+    }
+}
+
+@media (max-width: 575px) {
+    .ft-ticket-topbar h1 {
+        font-size: 18px;
+    }
+
+    .ft-ticket-topbar p {
+        font-size: 12px;
+    }
+
+    .ft-ticket-live {
+        font-size: 10px;
+    }
+
+    .ft-venue-canvas {
+        min-height: 350px;
+        padding: 12px;
+    }
+
+    .ft-map-toolbar {
+        gap: 6px;
+    }
+
+    .ft-map-pill {
+        padding: 7px 9px;
+        font-size: 10px;
+    }
+
+    .ft-map-area {
+        margin-top: 28px;
+    }
+
+    .ft-map-label {
+        font-size: 17px;
+    }
+
+    .ft-map-price {
+        font-size: 13px;
+    }
+
+    .ft-map-stage-text {
+        font-size: 17px;
+    }
+
+    .ft-ticket-sidebar,
+    .ft-ticket-summary {
+        padding: 14px;
+    }
+
+    .ft-ticket-category-card {
+        padding: 11px;
+    }
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ft-event-ticket-page">
+
+    <header class="ft-ticket-topbar">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center gap-3">
+
+                <div>
+                    <a href="{% url 'event-detail' event.id %}"
+                       class="ft-ticket-back">
+                        ← Back to event
+                    </a>
+
+                    <h1>{{ event.title }}</h1>
+
+                    <p>
+                        {{ show.start_time|date:"d M Y" }}
+                        &middot;
+                        {{ show.start_time|date:"h:i A" }}
+                        &middot;
+                        {{ show.screen.venue.name }}
+                    </p>
+                </div>
+
+                <span id="event-live" class="ft-ticket-live">
+                    Connecting...
+                </span>
+
+            </div>
+        </div>
+    </header>
+
+    <main class="container ft-ticket-main">
+
+        <div class="row g-3">
+
+            <!-- LEFT: VENUE MAP -->
+            <div class="col-lg-8">
+
+                <div class="ft-venue-heading">
+                    <div>
+                        <h2>Choose your zone</h2>
+                        <p>Tap a zone on the map to view its ticket category.</p>
+                    </div>
+                </div>
+
+                <section class="ft-venue-canvas">
+
+                    <div class="ft-map-toolbar">
+
+                        <span class="ft-map-pill dark"
+                              id="event-map-selected-count">
+                            0 / {{ requested_seats }} tickets
+                        </span>
+
+                        <span class="ft-map-pill">
+                            Prices shown
+                        </span>
+
+                        <span class="ft-map-pill">
+                            Live availability
+                        </span>
+
+                    </div>
+
+                    <div class="ft-map-area">
+
+                        <svg id="event-venue-map"
+                             class="ft-map-svg"
+                             viewBox="0 0 760 560"
+                             role="img"
+                             aria-label="Interactive concert venue ticket zone map">
+
+                            <!-- Stage -->
+                            <rect class="ft-map-stage"
+                                  x="205" y="20"
+                                  width="350" height="58"
+                                  rx="9"/>
+
+                            <text class="ft-map-stage-text"
+                                  x="380" y="56">
+                                STAGE
+                            </text>
+
+                            <!-- T-shaped runway -->
+                            <rect class="ft-map-ramp"
+                                  x="340" y="78"
+                                  width="80" height="115"
+                                  rx="4"/>
+
+                            <rect class="ft-map-ramp"
+                                  x="255" y="170"
+                                  width="250" height="35"
+                                  rx="4"/>
+
+                            <!-- FanPit Left -->
+                            <g class="ft-map-zone"
+                               data-category="FanPit Left"
+                               id="zone-fanpit-left">
+
+                                <rect x="35" y="105"
+                                      width="280" height="155"
+                                      rx="12"
+                                      fill="#a9dfb3"/>
+
+                                <text class="ft-map-label"
+                                      x="175" y="166">
+                                    FANPIT LEFT
+                                </text>
+
+                                <text class="ft-map-price"
+                                      x="175" y="190">
+                                    ₹14,000
+                                </text>
+                            </g>
+
+                            <!-- FanPit Right -->
+                            <g class="ft-map-zone"
+                               data-category="FanPit Right"
+                               id="zone-fanpit-right">
+
+                                <rect x="445" y="105"
+                                      width="280" height="155"
+                                      rx="12"
+                                      fill="#a9dfb3"/>
+
+                                <text class="ft-map-label"
+                                      x="585" y="166">
+                                    FANPIT RIGHT
+                                </text>
+
+                                <text class="ft-map-price"
+                                      x="585" y="190">
+                                    ₹14,000
+                                </text>
+                            </g>
+
+                            <!-- VVIP -->
+                            <g class="ft-map-zone"
+                               data-category="VVIP"
+                               id="zone-vvip">
+
+                                <rect x="80" y="285"
+                                      width="600" height="105"
+                                      rx="12"
+                                      fill="#ed9bb7"/>
+
+                                <text class="ft-map-label"
+                                      x="380" y="330">
+                                    VVIP
+                                </text>
+
+                                <text class="ft-map-price"
+                                      x="380" y="354">
+                                    ₹9,000
+                                </text>
+                            </g>
+
+                            <!-- VIP -->
+                            <g class="ft-map-zone"
+                               data-category="VIP"
+                               id="zone-vip">
+
+                                <rect x="35" y="410"
+                                      width="690" height="105"
+                                      rx="12"
+                                      fill="#f5cbd8"/>
+
+                                <text class="ft-map-label"
+                                      x="380" y="455">
+                                    VIP
+                                </text>
+
+                                <text class="ft-map-price"
+                                      x="380" y="479">
+                                    ₹5,000
+                                </text>
+                            </g>
+
+                        </svg>
+
+                    </div>
+
+                    <div class="ft-map-legend">
+                        <span></span> Sold out
+                    </div>
+
+                    <div class="ft-map-zoom">
+                        <button type="button"
+                                id="event-map-zoom-in"
+                                aria-label="Zoom in">+</button>
+
+                        <button type="button"
+                                id="event-map-zoom-out"
+                                aria-label="Zoom out">−</button>
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- RIGHT: TICKET CATEGORIES -->
+            <div class="col-lg-4">
+
+                <aside class="ft-ticket-sidebar">
+
+                    <h2 class="ft-sidebar-heading">
+                        Ticket Categories
+                    </h2>
+
+                    <p class="ft-sidebar-subtitle">
+                        Select your preferred zone and quantity.
+                    </p>
+
+                    <div id="event-layout"
+                         class="ft-ticket-category-list">
+                        Loading ticket categories...
+                    </div>
+
+                    <div id="event-category-strip" hidden></div>
+
+                </aside>
+
+                <!-- BOOKING SUMMARY -->
+                <aside class="ft-ticket-summary">
+
+                    <h3>Booking Summary</h3>
+
+                    <div class="ft-ticket-summary-event">
+                        {{ event.title }}
+                    </div>
+
+                    <div class="ft-ticket-summary-location">
+                        {{ show.screen.venue.name }},
+                        {{ show.screen.venue.city }}
+                    </div>
+
+                    <div class="ft-ticket-summary-divider"></div>
+
+                    <div class="d-flex justify-content-between">
+                        <span class="ft-ticket-summary-heading">
+                            Selected tickets
+                        </span>
+
+                        <span class="ft-ticket-summary-heading">
+                            {{ requested_seats }} MAX
+                        </span>
+                    </div>
+
+                    <div id="event-selected-tickets">
+                        <p class="ft-ticket-summary-empty">
+                            No tickets selected yet.
+                        </p>
+                    </div>
+
+                    <div class="ft-ticket-summary-divider"></div>
+
+                    <div class="ft-ticket-total">
+                        <span>Total Amount</span>
+                        <strong id="event-total">₹0.00</strong>
+                    </div>
+
+                    <button id="event-continue-btn"
+                            class="ft-ticket-continue"
+                            disabled>
+                        Continue
+                    </button>
+
+                    <p id="event-notice"
+                       class="ft-ticket-notice"></p>
+
+                    <p class="ft-ticket-note">
+                        Tickets are subject to availability.
+                    </p>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+
+<form id="event-csrf-form" hidden>
+    {% csrf_token %}
+</form>
+
+<script>
+    window.FLEXI_EVENT_SHOW_ID = {{ show.id }};
+    window.FLEXI_EVENT_IS_AUTHENTICATED =
+        {{ request.user.is_authenticated|yesno:"true,false" }};
+    window.FLEXI_EVENT_LOGIN_URL = "{% url 'login' %}";
+    window.FLEXI_EVENT_MAX_TICKETS = {{ requested_seats }};
+</script>
+
+<script src="{% static 'js/event_tickets.js' %}" defer></script>
+
+{% endblock %}

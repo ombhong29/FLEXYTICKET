@@ -1,0 +1,185 @@
+
+{% extends "base.html" %}
+
+{% block title %}Payment | FlexiTicket{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 640px;">
+    <div class="booking-summary p-4">
+        <p class="section-label">SECURE CHECKOUT</p>
+        <h2>Pay for booking {{ booking_id }}</h2>
+
+        <div class="alert alert-warning">
+            Razorpay test mode only.
+        </div>
+
+        <p>
+            Booking amount:
+            <strong>&#8377;{{ booking.total_amount }}</strong>
+        </p>
+
+        <button id="pay" class="btn btn-flexi w-100">
+            Pay now
+        </button>
+
+        <p id="message" class="mt-3"></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    const bookingId = {{ booking_id }};
+    const csrfToken = "{{ csrf_token }}";
+
+    const payButton = document.getElementById("pay");
+    const messageElement = document.getElementById("message");
+
+    let paymentInProgress = false;
+
+    function showMessage(text) {
+        messageElement.textContent = text;
+    }
+
+    function resetPaymentButton() {
+        paymentInProgress = false;
+        payButton.disabled = false;
+    }
+
+    payButton.addEventListener("click", async function () {
+
+        if (paymentInProgress) {
+            return;
+        }
+
+        paymentInProgress = true;
+        payButton.disabled = true;
+
+        showMessage("Creating payment order...");
+
+        try {
+
+            // STEP 1: Create order on Django backend.
+            const response = await fetch("/api/payments/create-order/", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+                body: JSON.stringify({
+                    booking: bookingId
+                })
+            });
+
+            const order = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    order.detail || "Could not create payment order."
+                );
+            }
+
+            // STEP 2: Initialize Razorpay Checkout.
+            const checkout = new Razorpay({
+
+                key: order.key_id,
+                amount: order.amount,
+                currency: order.currency,
+                order_id: order.order_id,
+                name: "FlexiTicket",
+                description: "Booking #" + bookingId,
+
+                handler: async function (paymentResponse) {
+
+                    showMessage("Verifying payment...");
+
+                    try {
+
+                        // STEP 3: Verify payment on Django backend.
+                        const verificationResponse = await fetch(
+                            "/api/payments/verify/",
+                            {
+                                method: "POST",
+                                credentials: "same-origin",
+                                headers: {
+                                    "Content-Type": "application/json",
+                                    "X-CSRFToken": csrfToken
+                                },
+                                body: JSON.stringify(paymentResponse)
+                            }
+                        );
+
+                        const result = await verificationResponse.json();
+
+                        if (!verificationResponse.ok) {
+                            throw new Error(
+                                result.detail ||
+                                "Payment verification failed."
+                            );
+                        }
+
+                        showMessage(
+                            `Payment: ${result.payment_status}. ` +
+                            `Booking: ${result.booking_status}.`
+                        );
+                        
+                        if (
+                            result.payment_status === "PAID" &&
+                            result.booking_status === "CONFIRMED"
+                        ) {
+                            window.location.href = "/my-bookings/";
+                        }
+                        // Keep the button disabled after successful verification.
+
+                    } catch (error) {
+
+                        console.error("Payment verification error:", error);
+
+                        showMessage(
+                            error.message ||
+                            "Unable to verify payment. Please check your booking status."
+                        );
+
+                        resetPaymentButton();
+                    }
+                },
+
+                modal: {
+                    ondismiss: function () {
+                        showMessage("Payment window closed.");
+                        resetPaymentButton();
+                    }
+                }
+            });
+
+            // STEP 4: Handle Razorpay payment failures.
+            checkout.on("payment.failed", function (response) {
+
+                console.error("Razorpay payment failed:", response);
+
+                showMessage(
+                    "Payment failed. Please try again."
+                );
+
+                resetPaymentButton();
+            });
+
+            // STEP 5: Open Razorpay Checkout.
+            checkout.open();
+
+        } catch (error) {
+
+            console.error("Checkout error:", error);
+
+            showMessage(
+                error.message || "Something went wrong. Please try again."
+            );
+
+            resetPaymentButton();
+        }
+    });
+</script>
+
+{% endblock %}

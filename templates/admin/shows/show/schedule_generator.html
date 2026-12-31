@@ -1,0 +1,42 @@
+
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+<div id="content-main">
+
+    <h1>Schedule Generator</h1>
+
+    <p>
+        Preview the upcoming movie and event schedule.
+        No database changes are made in preview mode.
+    </p>
+
+    <div class="module">
+        <h2>Schedule Preview</h2>
+
+        <div style="
+            background: #111827;
+            color: #d1fae5;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+        ">
+            <pre style="
+                white-space: pre-wrap;
+                color: inherit;
+                font-family: Consolas, monospace;
+            ">{{ schedule_output }}</pre>
+        </div>
+    </div>
+
+    <br>
+
+    <a href="{% url 'admin:shows_show_changelist' %}"
+       class="button">
+        Back to Shows
+    </a>
+
+</div>
+
+{% endblock %}

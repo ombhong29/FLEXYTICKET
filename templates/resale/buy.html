@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Buy Resale Ticket | FlexiTicket{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 680px;">
+
+    <div class="booking-summary p-4">
+
+        <p class="section-label">FLEXITICKET EXCHANGE</p>
+
+        <h2 class="text-white">Confirm Your Ticket</h2>
+
+        {% with event=listing.booking_seat.booking.show.event %}
+        {% with show=listing.booking_seat.booking.show %}
+        {% with seat=listing.booking_seat.show_seat.seat %}
+
+        <h4 class="text-white mt-4">{{ event.title }}</h4>
+
+        <p class="text-white-50">
+            {{ event.city }} · {{ show.screen.venue.name }}
+        </p>
+
+        <p class="text-white-50">
+            Date:
+            {{ show.start_time|date:"d M Y, h:i A" }}
+        </p>
+
+        <p class="text-white-50">
+            Seat: {{ seat.row }}{{ seat.number }}
+            · {{ seat.category.name }}
+        </p>
+
+        <hr>
+
+        <div class="d-flex justify-content-between align-items-center">
+            <span class="text-white-50">Total amount</span>
+            <h3 style="color:#ff647c;">
+                ₹{{ listing.resale_price }}
+            </h3>
+        </div>
+
+        {% endwith %}
+        {% endwith %}
+        {% endwith %}
+
+        <div class="alert alert-warning mt-3">
+            Razorpay test mode only.
+        </div>
+
+        <button id="pay" class="btn btn-danger w-100 mt-3">
+            Proceed to Payment
+        </button>
+
+        <p id="message" class="mt-3 text-white"></p>
+
+        <a href="{% url 'resale-marketplace' %}"
+           class="btn btn-outline-light w-100 mt-2">
+            Back to Marketplace
+        </a>
+
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+const listingId = {{ listing.id }};
+const csrfToken = "{{ csrf_token }}";
+
+const button = document.getElementById("pay");
+const message = document.getElementById("message");
+
+button.addEventListener("click", async () => {
+    button.disabled = true;
+    message.textContent = "Creating payment order...";
+
+    try {
+        const response = await fetch(
+            "{% url 'resale-create-order' %}",
+            {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+                body: JSON.stringify({
+                    listing_id: listingId
+                })
+            }
+        );
+
+        const order = await response.json();
+
+        if (!response.ok) {
+            throw new Error(order.detail || "Unable to create order.");
+        }
+
+        const checkout = new Razorpay({
+            key: order.key_id,
+            amount: order.amount,
+            currency: order.currency,
+            order_id: order.order_id,
+            name: "FlexiTicket",
+            description: "Resale Ticket Purchase",
+
+            handler: async function(paymentResponse) {
+                message.textContent = "Verifying payment...";
+
+                try {
+                    const verification = await fetch(
+                        "{% url 'resale-verify-payment' %}",
+                        {
+                            method: "POST",
+                            credentials: "same-origin",
+                            headers: {
+                                "Content-Type": "application/json",
+                                "X-CSRFToken": csrfToken
+                            },
+                            body: JSON.stringify(paymentResponse)
+                        }
+                    );
+
+                    const result = await verification.json();
+
+                    if (!verification.ok) {
+                        throw new Error(
+                            result.detail || "Payment verification failed."
+                        );
+                    }
+
+                    message.textContent =
+                        "Purchase completed successfully!";
+
+                    button.textContent = "Ticket Purchased";
+                    button.disabled = true;
+
+                } catch (error) {
+                    message.textContent = error.message;
+                    button.disabled = false;
+                }
+            }
+        });
+
+        checkout.on("payment.failed", function() {
+            message.textContent = "Payment failed. Please try again.";
+            button.disabled = false;
+        });
+
+        checkout.open();
+
+    } catch (error) {
+        message.textContent = error.message;
+        button.disabled = false;
+    }
+});
+</script>
+{% endblock %}
